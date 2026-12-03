@@ -47,7 +47,7 @@
 
   main{flex:1 0 auto;display:flex;flex-direction:column}
 
-  .kicker{display:flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.24em;font-weight:800;color:var(--red);margin:16px 0 6px}
+  .kicker{display:flex;align-items:center;gap:6px;font-size:9px;letter-spacing:.24em;font-weight:800;color:var(--red);margin:20px 0 6px}
   .kicker::before{content:"";width:16px;height:2px;background:var(--red)}
   h1{
     font-size:clamp(38px,11.6vw,46px);line-height:.98;letter-spacing:-.055em;font-weight:900;
@@ -55,13 +55,13 @@
   }
   h1 .mark{position:relative;line-height:1.04;display:inline-block;padding:0 2px 4px 0}
   h1 .mark::after{content:"";position:absolute;left:-2px;right:-2px;bottom:0;height:7px;background:var(--red);transform:rotate(-.7deg)}
-  .dek{font-size:12.5px;line-height:1.72;color:var(--ink-2);margin:11px 0 0;max-width:27ch}
+  .dek{font-size:12.5px;line-height:1.72;color:var(--ink-2);margin:14px 0 0;max-width:27ch}
 
   /* ── 스튜디오 무대 ── */
   .scene{position:relative;display:flex;align-items:flex-end;justify-content:center;
-         margin:6px 0 0;transition:height .5s ease}
+         margin:18px 0 0;transition:height .5s ease}
   .floor{position:absolute;left:-20px;right:-20px;bottom:-6px;height:2px;background:var(--ink);opacity:.9;z-index:2}
-  .anchor{display:block;width:252px;height:auto;position:relative;z-index:1;overflow:visible;
+  .anchor{display:block;width:294px;height:auto;position:relative;z-index:1;overflow:visible;
           transform-origin:50% 96%;animation:idle 7.5s ease-in-out infinite}
   @keyframes idle{
     0%{transform:rotate(-1.5deg) translateY(0)}
@@ -163,9 +163,20 @@
   .capline.on{opacity:1}
   .capline b{color:var(--red);font-weight:800}
 
-  /* ── 엽서 ── */
+  /* ── 낭독 중 엽서 자리 (끝나면 진짜 엽서로 바뀐다) ── */
+  .pending{display:none;margin:16px 6px 0 auto;max-width:292px;min-height:252px;padding:14px 16px 15px;
+           border:2px dashed rgba(25,21,16,.42);background:rgba(248,243,230,.55);
+           transform:rotate(-.8deg);text-align:center}
+  body.started .pending{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  body.done .pending{display:none}
+  .pending svg{display:block;width:96px;height:auto;margin:2px auto 9px;opacity:.75}
+  .pending .p-tag{display:inline-block;font-size:8px;letter-spacing:.22em;font-weight:800;color:var(--red);border-bottom:2px solid var(--red);padding-bottom:2px}  .pending p{margin:9px 0 0;font-size:11.5px;line-height:1.65;font-weight:700;color:var(--ink)}
+  .pending .p-sub{margin-top:5px;font-size:9px;letter-spacing:.14em;font-weight:700;color:var(--ink-2)}
+
+  /* ── 엽서 (낭독이 끝난 뒤에만 열린다) ── */
   .result{display:none;margin-top:16px}
-  body.started .result{display:block}
+  .result.open{display:block;animation:resultIn .45s ease-out both}
+  @keyframes resultIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   .postcard{
     position:relative;background:var(--paper-3);border:2px solid var(--ink);border-radius:1px;
     padding:12px 14px 11px;transform:rotate(-1.4deg);box-shadow:6px 6px 0 rgba(25,21,16,.13);
@@ -182,6 +193,13 @@
   }
   .pc-weather{font-size:13px;font-weight:900;margin:8px 0 2px;letter-spacing:-.02em}
   .pc-metrics{font-size:9.5px;color:var(--ink-2);margin:0;font-variant-numeric:tabular-nums}
+  .pc-dust{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:9.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .pc-dust .lv{font-weight:800;padding:1px 6px 1px;border:1.5px solid currentColor;font-size:9px;letter-spacing:.02em;line-height:1.5}
+  .pc-dust .lv1{color:#3f6b52}
+  .pc-dust .lv2{color:#7a6a35}
+  .pc-dust .lv3{color:var(--red)}
+  .pc-dust .lv4{color:#7d1f16}
+  .pc-dust .lv0{color:var(--ink-2);font-weight:700}
   .pc-label{font-size:8px;letter-spacing:.2em;font-weight:800;color:var(--red);margin:11px 0 0}
   .pc-song{font-size:23px;line-height:1.1;font-weight:900;letter-spacing:-.04em;margin:4px 0 2px;word-break:break-word}
   .pc-artist{font-size:12px;color:var(--ink-2);margin:0}
@@ -196,8 +214,11 @@
     box-shadow:2.5px 2.5px 0 rgba(25,21,16,.15);transform:rotate(1.2deg)
   }
   .pc-art svg{display:block;width:100%;height:100%}
+  /* 장면 요소는 기본으로 숨기고, 하늘 상태에 맞는 것만 켠다 */
   .pc-art .cv-rays,.pc-art .cv-disc,.pc-art .cv-cloud,.pc-art .cv-wisp,
-  .pc-art .cv-rain,.pc-art .cv-snow,.pc-art .cv-snowbig,.pc-art .cv-fog,.pc-art .cv-dust{display:none}
+  .pc-art .cv-rain,.pc-art .cv-fog,.pc-art .cv-dust,
+  .pc-art .cv-winter,.pc-art .cv-firstsnowsc{display:none}
+  .pc-art .cv-ground{display:block}
   .pc-art[data-sky="clear"] .cv-rays,
   .pc-art[data-sky="partly"] .cv-rays,
   .pc-art[data-sky="shower"] .cv-rays,
@@ -211,16 +232,15 @@
   .pc-art[data-sky="cloudy"] .cv-cloud,
   .pc-art[data-sky="rain"] .cv-cloud,
   .pc-art[data-sky="shower"] .cv-cloud,
-  .pc-art[data-sky="snow"] .cv-cloud,
-  .pc-art[data-sky="firstsnow"] .cv-cloud,
   .pc-art[data-sky="fog"] .cv-cloud{display:block}
   .pc-art[data-sky="rain"] .cv-rain,
   .pc-art[data-sky="shower"] .cv-rain{display:block}
-  .pc-art[data-sky="snow"] .cv-snow,
-  .pc-art[data-sky="firstsnow"] .cv-snow{display:block}
-  .pc-art[data-sky="firstsnow"] .cv-snowbig{display:block}
+  .pc-art[data-sky="snow"] .cv-winter{display:block}
+  .pc-art[data-sky="firstsnow"] .cv-firstsnowsc{display:block}
   .pc-art[data-sky="fog"] .cv-fog{display:block}
   .pc-art[data-sky="dust"] .cv-dust{display:block}
+  .pc-art[data-sky="snow"] .cv-ground,
+  .pc-art[data-sky="firstsnow"] .cv-ground{display:none}
   .pc-why{margin:9px 0 0;font-size:10.5px;line-height:1.62;color:var(--ink);border-left:3px solid var(--red);padding-left:9px}
   .pc-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
            margin-top:10px;padding-top:7px;border-top:1px solid rgba(25,21,16,.22);
@@ -236,7 +256,7 @@
   .links button:first-child{color:var(--red)}
   .meta{font-size:9px;line-height:1.6;color:var(--ink-2);margin:9px 6px 0 auto;text-align:right;max-width:286px}
 
-  .foot{margin-top:auto;padding-top:24px}
+  .foot{margin-top:auto;padding-top:12px}
   .foot p{margin:0 0 3px;font-size:8.5px;line-height:1.7;color:var(--ink-2)}
   .foot .fg{font-size:7.5px;letter-spacing:.2em;font-weight:800;color:var(--red);margin-bottom:5px}
 
@@ -250,16 +270,18 @@
   .anchor.w-rain .p-umbrella{display:block}
   .anchor #mouthOpen{display:none}
   .anchor.w-dust #mouthLine,.anchor.w-dust #mouthOpen{display:none}
+  /* 마이크에서 바깥으로 퍼지는 음파 선 */
   .anchor .waves{opacity:0}
   .anchor.talking .waves{opacity:1}
-  .anchor .waves circle{transform-box:fill-box;transform-origin:50% 50%;opacity:0}
-  .anchor.talking .waves .mp{animation:pulseA 1.6s ease-out infinite}
-  .anchor.talking .waves .mp2{animation:pulseA 1.6s .8s ease-out infinite}
-  @keyframes pulseA{0%{transform:scale(.6);opacity:.9}70%{opacity:.35}100%{transform:scale(2.5);opacity:0}}
+  .anchor .waves path{opacity:0}
+  .anchor.talking .waves .mp{animation:wv 1.5s ease-out infinite}
+  .anchor.talking .waves .mp2{animation:wv 1.5s ease-out .28s infinite}
+  .anchor.talking .waves .mp3{animation:wv 1.5s ease-out .56s infinite}
+  @keyframes wv{0%{opacity:0}18%{opacity:.95}72%{opacity:.45}100%{opacity:0}}
   .anchor.talking #mouthLine{display:none}
   .anchor.talking #mouthOpen{display:block;transform-box:fill-box;transform-origin:50% 50%;
-                             animation:talk .2s steps(2,end) infinite}
-  @keyframes talk{0%{transform:scaleY(.2)}50%{transform:scaleY(1)}100%{transform:scaleY(.35)}}
+                             animation:talk .34s ease-in-out infinite}
+  @keyframes talk{0%{transform:scaleY(.55)}40%{transform:scaleY(1)}70%{transform:scaleY(.9)}100%{transform:scaleY(.5)}}
   .anchor.talking .head{animation:bob 1.9s cubic-bezier(.4,1.5,.5,1) infinite;transform-box:fill-box;transform-origin:50% 92%}
   @keyframes bob{
     0%{transform:rotate(-.7deg) translateY(0)}
@@ -277,7 +299,7 @@
 
   @media (max-width:344px){
     h1{font-size:34px}
-    .anchor{width:214px;height:264px}
+    .anchor{width:252px;height:auto}
     .bubble{width:128px;font-size:9.5px}
     .pc-song{font-size:21px}
     .pc-art{width:80px;height:80px}
@@ -333,26 +355,29 @@
                  C 106 102 104 118 106 138 C 103 143 96 142 95 136
                  C 93 120 93 100 95 80 Z" fill="#191510"/>
 
-        <!-- 몸통: 블라우스 + 오픈 재킷 -->
-        <g class="body">
-          <path d="M116 146 L144 146 L150 254 L110 254 Z"
-                fill="#fdfaf1" stroke="#191510" stroke-width="2.4" stroke-linejoin="round"/>
-          <path d="M104 160 C 110 154 117 150 123 148 L130 170 L126 254 L94 254
-                   C 95 214 96 196 98 186 C 98 173 100 165 104 160 Z"
-                fill="#dbcdb0" stroke="#191510" stroke-width="2.8" stroke-linejoin="round"/>
-          <path d="M156 160 C 150 154 143 150 137 148 L130 170 L134 254 L166 254
-                   C 165 214 164 196 162 186 C 162 173 160 165 156 160 Z"
-                fill="#dbcdb0" stroke="#191510" stroke-width="2.8" stroke-linejoin="round"/>
-          <path d="M120 148 C 122 157 126 164 130 169 C 127 158 124 152 122 148 Z"
-                fill="#f8f3e6" stroke="#191510" stroke-width="1.8" stroke-linejoin="round"/>
-          <path d="M140 148 C 138 157 134 164 130 169 C 133 158 136 152 138 148 Z"
-                fill="#f8f3e6" stroke="#191510" stroke-width="1.8" stroke-linejoin="round"/>
-          <circle cx="130" cy="192" r="2.4" fill="#191510"/>
+        <!-- 목: 몸통 뒤에 두어 어깨·옷깃 경계에 선이 남지 않게 -->
+        <g class="neck">
+          <path d="M121 112 L119 150 L141 150 L139 112 Z" fill="#f6eedb"/>
+          <path d="M120.6 117 L119.4 143 M139.4 117 L140.6 143" fill="none" stroke="#191510" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="130" cy="134" rx="8.4" ry="3" fill="#191510" opacity=".05"/>
         </g>
 
-        <!-- 목 (몸통 위에 얹어 경계선이 가로지르지 않게) -->
-        <path d="M121 114 L119 160 L141 160 L139 114 Z" fill="#f8f3e6"/>
-        <path d="M121 114 L119 160 M139 114 L141 160" fill="none" stroke="#191510" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- 몸통: 블라우스 + 오픈 재킷 -->
+        <g class="body">
+          <path d="M116 146 L144 146 L130 182 Z"
+                fill="#fdfaf1" stroke="#191510" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M104 160 C 110 154 117 150 123 148 L130 182 L130 254 L94 254
+                   C 95 214 96 196 98 186 C 98 173 100 165 104 160 Z"
+                fill="#dbcdb0" stroke="#191510" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M156 160 C 150 154 143 150 137 148 L130 182 L130 254 L166 254
+                   C 165 214 164 196 162 186 C 162 173 160 165 156 160 Z"
+                fill="#dbcdb0" stroke="#191510" stroke-width="2.8" stroke-linejoin="round"/>
+          <circle cx="130" cy="196" r="2.4" fill="#191510"/>
+        </g>
+
+        <!-- 옷깃: 목 아래를 덮어 경계가 한 줄로 지나가지 않게 -->
+        <path d="M115 146 C 120 140 140 140 145 146 L142 153.5 C 137 147.5 123 147.5 118 153.5 Z"
+              fill="#fdfaf1" stroke="#191510" stroke-width="2.2" stroke-linejoin="round"/>
 
         <!-- 머리 -->
         <g class="head">
@@ -361,8 +386,8 @@
           <circle cx="95" cy="106" r="2.2" fill="#b93a2b"/>
           <circle cx="165" cy="106" r="2.2" fill="#b93a2b"/>
 
-          <path d="M130 42 C 153 42 167 59 166 84 C 165 106 154 124 138 130
-                   C 134 131.5 126 131.5 122 130 C 106 124 95 106 94 84 C 93 59 107 42 130 42 Z"
+          <path d="M130 42 C 153 42 167 59 166 84 C 165 106 154 123 139 129
+                   C 135.5 131.5 124.5 131.5 121 129 C 106 123 95 106 94 84 C 93 59 107 42 130 42 Z"
                 fill="#f8f3e6" stroke="#191510" stroke-width="2.8" stroke-linejoin="round"/>
 
           <path class="fringe" d="M95 64 C 94 38 108 22 130 22 C 152 22 166 38 165 64
@@ -382,17 +407,22 @@
             <circle cx="112.7" cy="86.4" r="1.05" fill="#f8f3e6"/>
             <circle cx="144.7" cy="86.4" r="1.05" fill="#f8f3e6"/>
           </g>
-          <path d="M129 94 C 128 97 129 99 131 99" fill="none" stroke="#191510" stroke-width="1.8" stroke-linecap="round"/>
-          <path id="mouthLine" d="M119 109 C 122 112.5 128 112.5 131 109" fill="none" stroke="#b93a2b" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse id="mouthOpen" cx="125" cy="111" rx="3.4" ry="3.8" fill="#8f2a1f"/>
+          <path d="M129.5 94 C 128.5 97 129.5 99 131 99" fill="none" stroke="#191510" stroke-width="1.7" stroke-linecap="round"/>
+          <path id="mouthLine" d="M123.5 109.6 C 126.5 112.4 133.5 112.4 136.5 109.6" fill="none" stroke="#a8342a" stroke-width="1.9" stroke-linecap="round"/>
+          <g id="mouthOpen">
+            <ellipse cx="130" cy="111.2" rx="3.1" ry="2.5" fill="#8f2a1f"/>
+            <path d="M127.6 110.5 C 129 111.3 131 111.3 132.4 110.5" fill="none" stroke="#f8f3e6" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
+          </g>
 
-          <!-- 부머 마이크 (입 옆으로 비켜) -->
-          <path d="M162 100 C 168 110 164 118 154 117" fill="none" stroke="#191510" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="152" cy="116" r="3.4" fill="#191510"/>
+          <!-- 부머 마이크: 볼에서 떨어뜨려 입 바깥으로 -->
+          <path d="M167 105 C 172 107 175.5 110 176 114" fill="none" stroke="#191510" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="176" cy="116" r="4.4" fill="#191510"/>
+          <circle cx="174.7" cy="114.7" r="1.1" fill="#f8f3e6" opacity=".75"/>
 
           <g class="waves" fill="none" stroke="#b93a2b" stroke-linecap="round">
-            <circle class="mp" cx="152" cy="116" r="5" stroke-width="1.6"/>
-            <circle class="mp2" cx="152" cy="116" r="5" stroke-width="1.3"/>
+            <path class="mp"  d="M181.7 109.7 A 8.5 8.5 0 0 1 183.8 119.5" stroke-width="1.9"/>
+            <path class="mp2" d="M184.3 105.4 A 13.5 13.5 0 0 1 187.9 122.3" stroke-width="1.6"/>
+            <path class="mp3" d="M186.6 100.8 A 18.5 18.5 0 0 1 191.9 125.5" stroke-width="1.3"/>
           </g>
 
           <g class="p-glasses">
@@ -470,6 +500,17 @@
       <p class="capline" id="capline">—</p>
     </div>
 
+    <div class="pending" id="pending" aria-hidden="true">
+      <svg viewBox="0 0 100 62" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="3" width="94" height="56" fill="#f8f3e6" stroke="#191510" stroke-width="2.4"/>
+        <path d="M3 5 L50 38 L97 5" fill="none" stroke="#191510" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="50" cy="39" r="7" fill="#b93a2b" stroke="#191510" stroke-width="2"/>
+      </svg>
+      <span class="p-tag">오늘의 한 곡</span>
+      <p>낭독이 끝나면<br>오늘의 엽서가 열립니다</p>
+      <p class="p-sub">ON AIR · AMK 09</p>
+    </div>
+
     <section class="result" id="cardwrap">
       <article class="postcard" id="postcard">
         <div class="stamp" aria-hidden="true">PICK</div>
@@ -479,6 +520,7 @@
         </div>
         <p class="pc-weather" id="pcWeather">—</p>
         <p class="pc-metrics" id="pcMetrics">—</p>
+        <p class="pc-dust" id="pcDust" style="display:none"></p>
         <div class="pc-songrow">
           <div class="pc-songtext">
             <p class="pc-label">오늘의 아나운서 픽</p>
@@ -521,21 +563,6 @@
                 <path d="M78 73.5 L75.5 80"/>
               </g>
 
-              <!-- 눈 -->
-              <g class="cv-snow" fill="#191510">
-                <circle cx="24" cy="75" r="1.3"/>
-                <circle cx="38" cy="79.5" r="1.3"/>
-                <circle cx="52" cy="74.5" r="1.3"/>
-                <circle cx="66" cy="79" r="1.3"/>
-                <circle cx="80" cy="75" r="1.3"/>
-              </g>
-              <!-- 첫눈: 굵은 눈송이 -->
-              <g class="cv-snowbig" fill="#191510">
-                <circle cx="30" cy="79" r="2.4"/>
-                <circle cx="48" cy="83" r="2.2"/>
-                <circle cx="68" cy="80" r="2.4"/>
-              </g>
-
               <!-- 안개 -->
               <g class="cv-fog" stroke="#191510" stroke-width="1.8" stroke-linecap="round" opacity=".5">
                 <path d="M12 74 C 28 72.5 42 75.5 58 73.5 C 68 72.5 78 74.5 88 73.5"/>
@@ -555,14 +582,70 @@
                 <circle cx="14" cy="48" r="1.1"/>
               </g>
 
-              <!-- 지면 -->
-              <path d="M4 86.5 C 22 85 40 88 58 86 C 72 84.5 82 87 96 85.5"
-                    fill="none" stroke="#191510" stroke-width="2.1" stroke-linecap="round"/>
-              <g stroke="#191510" stroke-width="1.6" stroke-linecap="round" opacity=".3">
-                <path d="M72 90.5 L71 93.5"/>
-                <path d="M86 90 L85 93"/>
+              <!-- 눈: 겨울 창가에 쌓이는 눈과 마른 나무 -->
+              <g class="cv-winter">
+                <rect x="5" y="7" width="90" height="80" fill="#e4dac2" stroke="#191510" stroke-width="2.6"/>
+                <rect x="13" y="15" width="74" height="64" fill="#e4dac2" stroke="#191510" stroke-width="1.9"/>
+                <path d="M50 15 V79 M13 47 H87" fill="none" stroke="#191510" stroke-width="1.9"/>
+                <path d="M13 62 C 24 56 34 64 45 60 C 56 56 66 64 77 61 C 82 60 85 62 87 63 V79 H13 Z"
+                      fill="#f8f3e6" stroke="#191510" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M31 64 V44 M31 54 L24 47 M31 50 L38 43 M31 59 L25 55"
+                      fill="none" stroke="#191510" stroke-width="1.9" stroke-linecap="round"/>
+                <g fill="#f8f3e6" stroke="#191510" stroke-width="1.2">
+                  <circle cx="22" cy="25" r="1.9"/>
+                  <circle cx="66" cy="26" r="1.9"/>
+                  <circle cx="76" cy="37" r="1.7"/>
+                  <circle cx="40" cy="33" r="1.6"/>
+                  <circle cx="24" cy="41" r="1.5"/>
+                </g>
+                <path d="M5 81 C 17 74 30 83 43 78 C 56 73 68 83 80 78 C 86 75 91 78 95 80 V88 H5 Z"
+                      fill="#f8f3e6" stroke="#191510" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M11 91.6 H23" fill="none" stroke="#b93a2b" stroke-width="2.4" stroke-linecap="round"/>
               </g>
-              <path d="M7 91.4 H17.5" fill="none" stroke="#b93a2b" stroke-width="2.4" stroke-linecap="round"/>
+
+              <!-- 첫눈: 붉은 우체통·가로등·첫 발자국 -->
+              <g class="cv-firstsnowsc">
+                <rect x="5" y="7" width="90" height="80" fill="#e4dac2" stroke="#191510" stroke-width="2.6"/>
+                <g stroke="#b93a2b" stroke-width="1.6" stroke-linecap="round" opacity=".45">
+                  <path d="M40 24 L47 20"/>
+                  <path d="M41 30 L49 30"/>
+                  <path d="M40 36 L47 40"/>
+                </g>
+                <path d="M22 84 V30 C 22 25 27 23 31 26" fill="none" stroke="#191510" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M30 25 H38 V31 H30 Z" fill="#f8f3e6" stroke="#191510" stroke-width="2"/>
+                <path d="M55 63 C 55 54 79 54 79 63 V84 H55 Z"
+                      fill="#b93a2b" stroke="#191510" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M61 69 H73" stroke="#f8f3e6" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M54 63 C 58 57 76 57 80 63 C 76 66 58 66 54 63 Z"
+                      fill="#f8f3e6" stroke="#191510" stroke-width="1.8" stroke-linejoin="round"/>
+                <g fill="#191510" opacity=".5">
+                  <ellipse cx="20" cy="90" rx="2.3" ry="1.4"/>
+                  <ellipse cx="26" cy="94" rx="2.3" ry="1.4"/>
+                  <ellipse cx="33" cy="90" rx="2.1" ry="1.3"/>
+                  <ellipse cx="39" cy="94" rx="2.1" ry="1.3"/>
+                  <ellipse cx="46" cy="90" rx="1.9" ry="1.2"/>
+                </g>
+                <g fill="#f8f3e6" stroke="#191510" stroke-width="1.2">
+                  <circle cx="16" cy="18" r="1.9"/>
+                  <circle cx="63" cy="20" r="1.8"/>
+                  <circle cx="84" cy="28" r="1.6"/>
+                  <circle cx="88" cy="48" r="1.5"/>
+                  <circle cx="49" cy="34" r="1.5"/>
+                  <circle cx="14" cy="46" r="1.4"/>
+                </g>
+                <path d="M84 90.6 H94" fill="none" stroke="#b93a2b" stroke-width="2.4" stroke-linecap="round"/>
+              </g>
+
+              <!-- 지면 (맑음·흐림·비·안개·먼지 공통) -->
+              <g class="cv-ground">
+                <path d="M4 86.5 C 22 85 40 88 58 86 C 72 84.5 82 87 96 85.5"
+                      fill="none" stroke="#191510" stroke-width="2.1" stroke-linecap="round"/>
+                <g stroke="#191510" stroke-width="1.6" stroke-linecap="round" opacity=".3">
+                  <path d="M72 90.5 L71 93.5"/>
+                  <path d="M86 90 L85 93"/>
+                </g>
+                <path d="M7 91.4 H17.5" fill="none" stroke="#b93a2b" stroke-width="2.4" stroke-linecap="round"/>
+              </g>
             </svg>
           </figure>
         </div>
@@ -666,7 +749,7 @@
   var FOG = [45,48];
 
   var $ = function(id){ return document.getElementById(id); };
-  var state = {city:"서울", busy:false, last:null};
+  var state = {city:"서울", busy:false, last:null, run:0, t0:0, jingle:null};
 
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function pad(n){ return (n<10?"0":"")+n; }
@@ -833,9 +916,10 @@
 
   /* ── 낭독 ── */
   var voice = null;
+  function tts(){ return window.speechSynthesis || null; }
   function loadVoice(){
-    if(!("speechSynthesis" in window)) return;
-    var list = window.speechSynthesis.getVoices() || [];
+    var syn = tts(); if(!syn) return;
+    var list = syn.getVoices() || [];
     for(var i=0;i<list.length;i++){
       if(/^ko([-_]KR)?$/i.test(list[i].lang)){ voice = list[i]; return; }
     }
@@ -843,27 +927,28 @@
       if(list[j].lang && list[j].lang.toLowerCase().indexOf("ko") === 0){ voice = list[j]; return; }
     }
   }
-  if("speechSynthesis" in window){ loadVoice(); window.speechSynthesis.onvoiceschanged = loadVoice; }
+  if(tts()){ loadVoice(); tts().onvoiceschanged = loadVoice; }
   function primeSpeech(){
-    if(!("speechSynthesis" in window)) return;
+    var syn = tts(); if(!syn) return;
     try{
       var u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "ko-KR";
-      window.speechSynthesis.speak(u);
+      syn.speak(u);
     }catch(e){}
   }
-  function speak(text, done){
-    if(!("speechSynthesis" in window)){ if(done) done(false); return; }
+  /* 한 문장씩 읽고, 끝나면 알려 준다. 음성이 막혀도 타이머가 이어받는다. */
+  function speakLine(text, onEnd){
+    var syn = tts(); if(!syn) return false;
     try{
       var u = new SpeechSynthesisUtterance(text);
       u.lang = "ko-KR"; u.rate = 0.94; u.pitch = 1.06;
       if(voice) u.voice = voice;
       var settled = false;
-      u.onend = function(){ if(!settled){ settled = true; if(done) done(true); } };
-      u.onerror = function(){ if(!settled){ settled = true; if(done) done(false); } };
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-      setTimeout(function(){ if(!settled){ settled = true; if(done) done(false); } }, 26000);
-    }catch(e){ if(done) done(false); }
+      u.onend = function(){ if(!settled){ settled = true; onEnd(); } };
+      u.onerror = function(){ if(!settled){ settled = true; } };  /* 타이머가 마저 진행 */
+      syn.cancel();
+      syn.speak(u);
+      return true;
+    }catch(e){ return false; }
   }
 
   /* ── 화면 ── */
@@ -873,40 +958,101 @@
   function setCap(html){
     var el = $("capline");
     el.classList.remove("on");
-    setTimeout(function(){ el.innerHTML = html; el.classList.add("on"); }, 110);
+    setTimeout(function(){ el.innerHTML = html; el.classList.add("on"); }, 90);
   }
   function setBubble(html){
-    var el = $("bubbleText");
-    el.innerHTML = html;
+    $("bubbleText").innerHTML = html;
   }
-  function runCaps(lines, bubbles){
-    clearCaps();
-    var delays = [250, 2500, 4600, 6700];
-    for(var i=0;i<lines.length;i++){
-      (function(idx){
-        capTimers.push(setTimeout(function(){
-          setCap(lines[idx]);
-          if(bubbles && bubbles[idx]) setBubble(bubbles[idx]);
-        }, delays[idx]));
-      })(i);
+
+  /* 낭독 진행기: 문장이 끝나면 다음 문장, 다 끝나면 결과 공개 */
+  var narr = { timers: [], poll: null, done: true };
+  function stopNarration(){
+    narr.timers.forEach(clearTimeout);
+    narr.timers = [];
+    if(narr.poll){ clearInterval(narr.poll); narr.poll = null; }
+    narr.done = true;
+    var syn = tts();
+    if(syn){ try{ syn.cancel(); }catch(e){} }
+  }
+  function narrate(segs, onDone){
+    stopNarration();
+    narr.done = false;
+    var i = 0;
+    var guard = setTimeout(finish, 24000);   /* 30초 체험 규칙 안전장치 */
+    narr.timers.push(guard);
+
+    function finish(){
+      if(narr.done) return;
+      narr.done = true;
+      narr.timers.forEach(clearTimeout);
+      narr.timers = [];
+      if(narr.poll){ clearInterval(narr.poll); narr.poll = null; }
+      onDone();
     }
-    capTimers.push(setTimeout(finishCaps, 14500));
-  }
-  function finishCaps(){
-    clearCaps();
-    $("capline").classList.add("on");
-    setTalking(false);
+    function step(){
+      if(narr.done) return;
+      if(i >= segs.length){ finish(); return; }
+      var s = segs[i];
+      setCap(s.cap);
+      if(s.bubble) setBubble(s.bubble);
+
+      var moved = false;
+      var shownAt = Date.now();
+      var capTimer;
+
+      function next(){
+        if(moved || narr.done) return;
+        moved = true;
+        clearTimeout(capTimer);
+        if(narr.poll){ clearInterval(narr.poll); narr.poll = null; }
+        i++; step();
+      }
+      /* 음성 onend가 안 와도, 말이 끝난 게 확인되면 다음 문장으로.
+         음성이 아예 없거나 막힌 브라우저에서는 2초 안팎으로 넘어가 엽서가 곧바로 열린다. */
+      narr.poll = setInterval(function(){
+        if(moved || narr.done) return;
+        if(Date.now() - shownAt < 1900) return;
+        var speaking = false;
+        try{ var syn = tts(); speaking = !!(syn && (syn.speaking || syn.pending)); }catch(e){}
+        if(!speaking) next();
+      }, 350);
+      capTimer = setTimeout(next, Math.max(5000, Math.round(s.text.length * 180) + 2000));
+      narr.timers.push(capTimer);
+      speakLine(s.text, next);
+    }
+    step();
   }
 
   function reset(){
+    stopNarration();
     clearCaps();
     setTalking(false);
     $("lamp").classList.remove("on");
-    $("cardwrap").style.display = "none";
+    $("cardwrap").classList.remove("open");
     $("capline").classList.remove("on");
     $("capline").innerHTML = "—";
     setBubble("—");
     $("anchor").setAttribute("class", "anchor");
+    $("pcDust").style.display = "none";
+    $("pcDust").innerHTML = "";
+    document.body.classList.remove("done");
+  }
+
+  var DUST_LABEL = ["", "좋음", "보통", "나쁨", "매우나쁨"];
+  function dustLevel(v, cuts){
+    if(v == null || isNaN(v)) return 0;
+    if(v <= cuts[0]) return 1;
+    if(v <= cuts[1]) return 2;
+    if(v <= cuts[2]) return 3;
+    return 4;
+  }
+  /* 환경부 기준: 두 값 중 더 나쁜 등급을 채택 */
+  function dustInfo(w){
+    var g10 = dustLevel(w.pm10, [30, 80, 150]);
+    var g25 = dustLevel(w.pm25, [15, 35, 75]);
+    if(!g10 && !g25) return null;
+    var g = Math.max(g10, g25);
+    return {grade: g, label: DUST_LABEL[g], pm10: w.pm10, pm25: w.pm25};
   }
 
   function showCard(w, pick, reason){
@@ -926,26 +1072,87 @@
     $("pcWhy").textContent = reason;
     $("pcSource").textContent = w.sources.join(" · ");
     $("pcBadge").textContent = w.demo ? "예시 데이터" : "";
+    var dust = dustInfo(w);
+    if(dust){
+      $("pcDust").style.display = "flex";
+      $("pcDust").innerHTML = "<span>미세먼지</span><b class='lv lv"+dust.grade+"'>"+esc(dust.label)+"</b>"+
+        "<span>PM10 "+(dust.pm10!=null? Math.round(dust.pm10) : "—")+" · PM2.5 "+
+        (dust.pm25!=null? Math.round(dust.pm25) : "—")+" ㎍/㎥</span>";
+    } else {
+      $("pcDust").style.display = "none";
+      $("pcDust").innerHTML = "";
+    }
     $("meta").innerHTML = w.demo
       ? "<b>날씨 연결에 실패해 예시 값으로 보여 드립니다.</b> 실제 값이 아닙니다."
       : "고른 도시: "+esc(w.city)+" · "+fmtClock(new Date())+" 기준 · 자막은 낭독과 함께 흐릅니다.";
-    $("cardwrap").style.display = "block";
   }
 
-  function shareText(w, pick, reason){
+  function shareText(w, pick, reason, dust){
     var f = Math.round(w.feels);
     return "오늘의 아나운서 픽 — "+w.city+" · "+fmtDate(new Date())+"\n"+
       "체감 "+f+"도 · "+SKY_LABEL[pick.sky]+"\n"+
+      (dust ? "미세먼지 "+dust.label+" (PM10 "+(dust.pm10!=null?Math.round(dust.pm10):"—")+
+              " · PM2.5 "+(dust.pm25!=null?Math.round(dust.pm25):"—")+" ㎍/㎥)\n" : "")+
       pick.a+" — "+pick.t+"\n"+
       "“"+reason+"”\n\n"+
       "날씨 "+w.sources.join(" · ");
   }
 
+  function startBroadcast(w){
+    var pick = choosePick(w);
+    var reason = fill(pick.why, w);
+    var f = Math.round(w.feels);
+    var dust = dustInfo(w);
+    var dustSay = dust ? " 미세먼지 "+dust.label+"입니다." : "";
+
+    var segs = [
+      {text:"안녕하십니까. "+w.city+", 오늘 날씨입니다.",
+       cap:"안녕하십니까. <b>"+esc(w.city)+"</b>, 오늘 날씨입니다.",
+       bubble:"<span class='b-mark'>"+esc(w.city)+"</span>, 체감 "+f+"도 · "+esc(SKY_LABEL[pick.sky])},
+      {text:"체감 "+f+"도, "+SKY_SPEECH[pick.sky]+"."+dustSay,
+       cap:"체감 <b>"+f+"도</b>, "+esc(SKY_SPEECH[pick.sky])+"."+(dust? " 미세먼지 <b>"+esc(dust.label)+"</b>." : ""),
+       bubble:"체감 <span class='b-mark'>"+f+"도</span> · "+esc(SKY_LABEL[pick.sky])},
+      {text:"오늘의 아나운서 픽은 "+pick.a+"의 "+pick.t+"입니다.",
+       cap:"오늘의 아나운서 픽은 <b>"+esc(pick.a)+"</b>의 <b>"+esc(pick.t)+"</b>입니다.",
+       bubble:"픽은 <span class='b-mark'>"+esc(pick.a)+"</span>의 "+esc(pick.t)},
+      {text:reason,
+       cap:esc(reason),
+       bubble:"<span class='b-mark'>"+esc(pick.a)+"</span> — "+esc(pick.t)}
+    ];
+
+    var myRun = state.run;
+    var waitMore = Math.max(0, 1850 - (Date.now() - state.t0));
+    Promise.all([state.jingle, wait(waitMore)]).then(function(){
+      if(myRun !== state.run) return;
+      setMood(pick);
+      $("srcLine").textContent = w.sources.join(" · ")+" · 위치는 고른 도시만 사용합니다.";
+      setTalking(true);
+      showCard(w, pick, reason);
+      state.last = {w:w, pick:pick, reason:reason, dust:dust, text:shareText(w, pick, reason, dust)};
+      narrate(segs, finishBroadcast);
+    });
+  }
+
+  function finishBroadcast(){
+    if(!state.busy) return;
+    state.busy = false;
+    setTalking(false);
+    $("lamp").classList.remove("on");
+    $("capline").classList.add("on");
+    document.body.classList.add("done");
+    $("cardwrap").classList.add("open");
+    $("play").disabled = false;
+    $("play").classList.remove("busy");
+    $("playLabel").textContent = "오늘의 날씨 다시 듣기";
+  }
+
   function run(){
     if(state.busy) return;
     state.busy = true;
+    state.run = (state.run || 0) + 1;
 
     document.body.classList.add("started");
+    if(window.scrollY > 0) window.scrollTo(0, 0);
     $("play").disabled = true;
     $("play").classList.add("busy");
     $("playLabel").textContent = "날씨 받는 중";
@@ -953,56 +1160,12 @@
     $("lamp").classList.add("on");
 
     primeSpeech();
-    var jingle = playJingle();
-    var t0 = Date.now();
+    state.jingle = playJingle();
+    state.t0 = Date.now();
 
-    fetchWeather(state.city).catch(function(){ return demoWeather(state.city); }).then(function(w){
-      var pick = choosePick(w);
-      var reason = fill(pick.why, w);
-      var f = Math.round(w.feels);
-      var script = "안녕하십니까. "+w.city+", 오늘 날씨입니다. 체감 "+f+"도, "+
-                   SKY_SPEECH[pick.sky]+". 오늘의 아나운서 픽은 "+pick.a+"의 "+pick.t+"입니다. "+reason;
-
-      var waitMore = Math.max(0, 1900 - (Date.now() - t0));
-      Promise.all([jingle, wait(waitMore)]).then(function(){
-        setMood(pick);
-        $("srcLine").textContent = w.sources.join(" · ")+" · 위치는 고른 도시만 사용합니다.";
-
-        setTalking(true);
-        runCaps([
-          "안녕하십니까. <b>"+esc(w.city)+"</b>, 오늘 날씨입니다.",
-          "체감 <b>"+f+"도</b>, "+esc(SKY_SPEECH[pick.sky])+".",
-          "오늘의 아나운서 픽은 <b>"+esc(pick.a)+"</b>의 <b>"+esc(pick.t)+"</b>입니다.",
-          esc(reason)
-        ],[
-          "<span class='b-mark'>"+esc(w.city)+"</span>, 체감 "+f+"도 · "+esc(SKY_LABEL[pick.sky]),
-          "체감 <span class='b-mark'>"+f+"도</span> · "+esc(SKY_LABEL[pick.sky]),
-          "픽은 <span class='b-mark'>"+esc(pick.a)+"</span>의 "+esc(pick.t),
-          "<span class='b-mark'>"+esc(pick.a)+"</span> — "+esc(pick.t)
-        ]);
-        showCard(w, pick, reason);
-
-        speak(script, function(ok){ if(ok) setTimeout(finishCaps, 900); });
-
-        $("play").disabled = false;
-        $("play").classList.remove("busy");
-        state.busy = false;
-        state.last = {w:w, pick:pick, reason:reason, text:shareText(w, pick, reason)};
-      });
-    }).catch(function(){
-      var w = demoWeather(state.city), pick = choosePick(w), reason = fill(pick.why, w), f = Math.round(w.feels);
-      reset(); $("lamp").classList.add("on");
-      setMood(pick);
-      setTalking(true);
-      runCaps([
-        "안녕하십니까. <b>"+esc(w.city)+"</b>, 오늘 날씨입니다.",
-        "체감 <b>"+f+"도</b>, "+esc(SKY_SPEECH[pick.sky])+".",
-        "오늘의 아나운서 픽은 <b>"+esc(pick.a)+"</b>의 <b>"+esc(pick.t)+"</b>입니다.",
-        esc(reason)
-      ]);
-      showCard(w, pick, reason);
-      state.busy = false;
-    });
+    fetchWeather(state.city).catch(function(){ return demoWeather(state.city); })
+      .then(startBroadcast)
+      .catch(function(){ startBroadcast(demoWeather(state.city)); });
   }
 
   $("cityline").addEventListener("click", function(e){
