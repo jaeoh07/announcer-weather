@@ -759,11 +759,17 @@
     return d.getFullYear()+". "+pad(d.getMonth()+1)+". "+pad(d.getDate())+". "+w;
   }
   function fmtClock(d){ return pad(d.getHours())+":"+pad(d.getMinutes()); }
-  function getJSON(url){
-    return fetch(url, {cache:"no-store"}).then(function(r){
+  function getJSON(url, timeoutMs){
+    var opt = {cache:"no-store"}, ctl = null, tId = null;
+    if(typeof AbortController !== "undefined"){
+      ctl = new AbortController(); opt.signal = ctl.signal;
+      tId = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, timeoutMs || 5000);
+    }
+    return fetch(url, opt).then(function(r){
+      if(tId) clearTimeout(tId);
       if(!r.ok) throw new Error("HTTP "+r.status);
       return r.json();
-    });
+    }).catch(function(e){ if(tId) clearTimeout(tId); throw e; });
   }
 
   function fetchWeather(city){
@@ -775,8 +781,8 @@
       "&current=pm10,pm2_5&timezone=auto";
 
     return Promise.all([
-      getJSON(fUrl),
-      getJSON(aUrl).catch(function(){ return null; })
+      getJSON(fUrl, 5000),
+      getJSON(aUrl, 4500).catch(function(){ return null; })
     ]).then(function(out){
       var d = out[0], aq = out[1], cur = d.current || {};
       var daily = (d.daily && d.daily.snowfall_sum) ? d.daily.snowfall_sum : [];
