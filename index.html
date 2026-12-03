@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#efe7d4">
-<meta name="description" content="오늘의 날씨를 30초 뉴스처럼 읽고, 인디록 한 곡을 골라 드립니다. 오늘의 아나운서 픽.">
+<meta name="description" content="랜덤 날씨 뉴스와 어울리는 인디록 한 곡. 오늘의 아나운서 픽.">
 <title>오늘의 아나운서 픽</title>
 <style>
   :root{
@@ -61,14 +61,7 @@
   .scene{position:relative;display:flex;align-items:flex-end;justify-content:center;
          margin:18px 0 0;transition:height .5s ease}
   .floor{position:absolute;left:-20px;right:-20px;bottom:-6px;height:2px;background:var(--ink);opacity:.9;z-index:2}
-  .anchor{display:block;width:294px;height:auto;position:relative;z-index:1;overflow:visible;
-          transform-origin:50% 96%;animation:idle 7.5s ease-in-out infinite}
-  @keyframes idle{
-    0%{transform:rotate(-1.5deg) translateY(0)}
-    38%{transform:rotate(.4deg) translateY(-2px)}
-    62%{transform:rotate(-.6deg) translateY(-1px)}
-    100%{transform:rotate(-1.5deg) translateY(0)}
-  }
+  .anchor{display:block;width:294px;height:auto;position:relative;z-index:1;overflow:visible}
   .anchor #eyes{transform-box:fill-box;transform-origin:50% 50%;transition:transform .07s ease}
   .anchor #brows{transform-box:fill-box;transform-origin:50% 50%;transition:transform .07s ease}
   .anchor.blink #eyes{transform:scaleY(.06)}
@@ -96,21 +89,6 @@
   .chyron .ch-red{background:var(--red);color:var(--paper-3);font-weight:800;padding:2px 7px 2px;font-size:10.5px;letter-spacing:.02em}
   .chyron .ch-txt{font-weight:600;opacity:.92}
   .chyron .ch-end{margin-left:auto;font-size:8.5px;letter-spacing:.18em;opacity:.7}
-
-  /* ── 말풍선 ── */
-  .bubble{
-    position:absolute;right:0;top:4px;width:136px;z-index:4;display:none;
-    background:var(--paper-3);border:2px solid var(--ink);padding:7px 9px 8px;
-    font-size:10.5px;line-height:1.5;font-weight:700;letter-spacing:-.01em;transform:rotate(1.1deg);
-    box-shadow:3px 3px 0 rgba(25,21,16,.12)
-  }
-  .bubble::after{
-    content:"";position:absolute;left:-7px;bottom:10px;width:11px;height:11px;background:var(--paper-3);
-    border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)
-  }
-  body.started .bubble{display:block;animation:pop .3s ease-out both}
-  @keyframes pop{from{transform:rotate(1.1deg) scale(.86);opacity:0}to{transform:rotate(1.1deg) scale(1);opacity:1}}
-  .bubble .b-mark{color:var(--red);font-weight:800}
 
   /* ── 조작 ── */
   .controls{display:flex;flex-direction:column;margin-top:2px}
@@ -146,24 +124,22 @@
   body.started h1 br{display:none}
   body.started h1 .mark{margin-left:.26em}
   body.started h1 .mark::after{height:4px;bottom:2px}
-  body.started .scene{justify-content:flex-start}
-  body.started .anchor{margin-left:-12px}
   body.started .controls{display:none}
   body.started .steps{display:none}
   body.started .chyron{display:none}
 
-  .capband{display:none;margin:12px 0 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);
-           background:var(--paper-3);padding:7px 10px 6px;min-height:44px;position:relative}
+  /* ── 뉴스 하단 자막 ── */
+  .capband{display:none;margin:-1px 0 0;border:2px solid var(--ink);
+           background:var(--paper-3);box-shadow:3px 3px 0 rgba(25,21,16,.16);position:relative;z-index:3}
   body.started .capband{display:block}
-  .capband .tag{
-    position:absolute;left:-1px;top:-9px;background:var(--ink);color:var(--paper-3);
-    font-size:7.5px;letter-spacing:.22em;font-weight:800;padding:2px 6px 2px
-  }
-  .capline{margin:2px 0 0;font-size:13px;line-height:1.6;color:var(--ink);min-height:21px;opacity:0;transition:opacity .2s}
-  .capline.on{opacity:1}
+  .news-head{display:flex;align-items:center;gap:9px;padding:5px 9px;
+             background:var(--ink);color:var(--paper-3);font-size:11px;line-height:1.45;font-weight:700}
+  .news-head .tag{background:var(--red);padding:2px 6px;white-space:nowrap;letter-spacing:.05em}
+  .news-data{overflow-wrap:anywhere}
+  .capline{margin:0;min-height:42px;padding:8px 10px 9px;font-size:14px;line-height:1.5;color:var(--ink)}
   .capline b{color:var(--red);font-weight:800}
 
-  /* ── 낭독 중 엽서 자리 (끝나면 진짜 엽서로 바뀐다) ── */
+  /* ── 방송 중 엽서 자리 (끝나면 진짜 엽서로 바뀐다) ── */
   .pending{display:none;margin:16px 6px 0 auto;max-width:292px;min-height:252px;padding:14px 16px 15px;
            border:2px dashed rgba(25,21,16,.42);background:rgba(248,243,230,.55);
            transform:rotate(-.8deg);text-align:center}
@@ -173,7 +149,7 @@
   .pending .p-tag{display:inline-block;font-size:8px;letter-spacing:.22em;font-weight:800;color:var(--red);border-bottom:2px solid var(--red);padding-bottom:2px}  .pending p{margin:9px 0 0;font-size:11.5px;line-height:1.65;font-weight:700;color:var(--ink)}
   .pending .p-sub{margin-top:5px;font-size:9px;letter-spacing:.14em;font-weight:700;color:var(--ink-2)}
 
-  /* ── 엽서 (낭독이 끝난 뒤에만 열린다) ── */
+  /* ── 엽서 (방송이 끝난 뒤에만 열린다) ── */
   .result{display:none;margin-top:16px}
   .result.open{display:block;animation:resultIn .45s ease-out both}
   @keyframes resultIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -289,18 +265,31 @@
     62%{transform:rotate(.2deg) translateY(0)}
     100%{transform:rotate(-.7deg) translateY(0)}
   }
-  .anchor.talking{animation:talkSway 2.6s cubic-bezier(.4,1.4,.5,1) infinite}
-  @keyframes talkSway{
-    0%{transform:rotate(-1.6deg) translateY(0)}
-    40%{transform:rotate(.2deg) translateY(-2.4px)}
-    70%{transform:rotate(-.8deg) translateY(-.6px)}
-    100%{transform:rotate(-1.6deg) translateY(0)}
+  .broadcast-nav{display:none;justify-content:flex-end;margin:4px 0 0}
+  body.started .broadcast-nav{display:flex}
+  .broadcast-action{
+    min-height:44px;padding:0 10px;border:0;background:none;color:var(--red);
+    font:inherit;font-size:12px;font-weight:800;text-decoration:underline;
+    text-underline-offset:3px;cursor:pointer
   }
-
+  .broadcast-action[hidden]{display:none}
+  .broadcast-action:focus-visible,.cityline button:focus-visible,.cta:focus-visible{
+    outline:2px solid var(--red);outline-offset:2px
+  }
+  .pending .broadcast-action{margin-top:4px}
+  @media (max-width:480px), (pointer:coarse){
+    .cityline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+    .cityline .lbl{grid-column:1/-1;margin:0}
+    .cityline .city{
+      margin:0;padding:0;min-height:44px;border:1px solid rgba(25,21,16,.22);
+      background:var(--paper-3);font-size:13px
+    }
+    .cityline .city[aria-pressed="true"]{border-color:var(--red)}
+    .cityline .city[aria-pressed="true"]::after{left:25%;right:25%;bottom:6px}
+  }
   @media (max-width:344px){
     h1{font-size:34px}
     .anchor{width:252px;height:auto}
-    .bubble{width:128px;font-size:9.5px}
     .pc-song{font-size:21px}
     .pc-art{width:80px;height:80px}
     .pc-songrow{gap:9px}
@@ -321,7 +310,7 @@
     <div class="hero-copy">
       <p class="kicker">제1회 · 오늘의 방송</p>
       <h1>오늘의<br><span class="mark">아나운서 픽</span></h1>
-      <p class="dek">스튜디오에 앉은 아나운서가 오늘 날씨를 읽고, 그 하루에 맞는 인디록 한 곡을 골라 드립니다.</p>
+      <p class="dek">지역을 고르면 아나운서가 랜덤 날씨와 그날에 어울리는 인디록 한 곡을 전해 드려요.</p>
     </div>
 
     <section class="scene" id="scene">
@@ -470,8 +459,14 @@
         <span class="ch-txt">날씨부 · 오늘의 방송</span>
         <span class="ch-end">AMK 09</span>
       </div>
-      <div class="bubble" id="bubble"><span id="bubbleText">—</span></div>
     </section>
+    <div class="capband" id="capband">
+      <div class="news-head"><span class="tag">랜덤 날씨</span><span class="news-data" id="newsData">—</span></div>
+      <p class="capline" id="capline" aria-live="polite" aria-atomic="true">—</p>
+    </div>
+    <nav class="broadcast-nav" aria-label="방송 조작">
+      <button class="broadcast-action" id="back" type="button">← 지역 선택으로</button>
+    </nav>
 
     <div class="controls" id="controls">
       <div class="cityline" id="cityline" role="group" aria-label="도시 선택">
@@ -488,31 +483,27 @@
 
       <button class="cta" id="play">
         <span class="tick" aria-hidden="true"></span>
-        <span id="playLabel">오늘의 날씨 듣기</span>
+        <span id="playLabel">랜덤 날씨 뽑기</span>
         <span class="arrow" aria-hidden="true">↗</span>
       </button>
-      <p class="fine" id="hint"><b>로그인 없음 · 30초.</b> 소리가 안 나면 아래 자막으로 이어집니다.</p>
-      <p class="steps" aria-hidden="true"><span>01 징글</span><span>02 낭독</span><span>03 오늘의 한 곡</span></p>
+      <p class="fine" id="hint"><b>모의 데이터예요.</b> 실제 날씨와 달라요. 소리 없이도 자막으로 볼 수 있어요.</p>
+      <p class="steps" aria-hidden="true"><span>01 징글</span><span>02 랜덤 날씨</span><span>03 오늘의 한 곡</span></p>
     </div>
 
-    <div class="capband" id="capband" aria-live="polite">
-      <span class="tag">자막</span>
-      <p class="capline" id="capline">—</p>
-    </div>
-
-    <div class="pending" id="pending" aria-hidden="true">
-      <svg viewBox="0 0 100 62" xmlns="http://www.w3.org/2000/svg">
+    <div class="pending" id="pending">
+      <svg viewBox="0 0 100 62" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <rect x="3" y="3" width="94" height="56" fill="#f8f3e6" stroke="#191510" stroke-width="2.4"/>
         <path d="M3 5 L50 38 L97 5" fill="none" stroke="#191510" stroke-width="2.2" stroke-linejoin="round"/>
         <circle cx="50" cy="39" r="7" fill="#b93a2b" stroke="#191510" stroke-width="2"/>
       </svg>
       <span class="p-tag">오늘의 한 곡</span>
-      <p>낭독이 끝나면<br>오늘의 엽서가 열립니다</p>
-      <p class="p-sub">ON AIR · AMK 09</p>
+      <p>방송이 끝나면<br>오늘의 엽서가 열립니다</p>
+      <button class="broadcast-action" id="skip" type="button" hidden>엽서 바로 보기</button>
+      <p class="p-sub" aria-hidden="true">ON AIR · AMK 09</p>
     </div>
 
     <section class="result" id="cardwrap">
-      <article class="postcard" id="postcard">
+      <article class="postcard" id="postcard" tabindex="-1" aria-label="오늘의 추천곡 엽서">
         <div class="stamp" aria-hidden="true">PICK</div>
         <div class="pc-head">
           <span id="pcDate">—</span>
@@ -651,13 +642,13 @@
         </div>
         <p class="pc-why" id="pcWhy">—</p>
         <div class="pc-foot">
-          <span class="note" id="pcSource">날씨 Open-Meteo</span>
-          <span class="badge" id="pcBadge"></span>
+          <span class="note">실제 날씨와 다릅니다.</span>
+          <span class="badge">랜덤 날씨</span>
         </div>
       </article>
 
       <div class="links">
-        <button id="again">다시 듣기</button>
+        <button id="again">다른 날씨 뽑기</button>
         <button id="share">공유</button>
         <button id="copy">문구 복사</button>
       </div>
@@ -666,8 +657,8 @@
   </main>
 
   <footer class="foot">
-    <p class="fg">출처</p>
-    <p id="srcLine">날씨 Open-Meteo · 대기질 Open-Meteo Air Quality (CAMS) · 위치는 고른 도시만 사용합니다.</p>
+    <p class="fg">방송 안내</p>
+    <p>날씨와 대기질은 방송마다 임의로 정해지는 모의 데이터예요.</p>
     <p>음악은 제목과 아티스트만 표시합니다. 음원 재생·가사·이미지는 쓰지 않습니다.</p>
     <p>로그인·회원가입·개인정보 수집이 없습니다.</p>
   </footer>
@@ -677,16 +668,6 @@
 (function(){
   "use strict";
 
-  var CITIES = {
-    "서울": {lat:37.5665, lon:126.9780},
-    "부산": {lat:35.1796, lon:129.0756},
-    "대구": {lat:35.8714, lon:128.6014},
-    "인천": {lat:37.4563, lon:126.7052},
-    "광주": {lat:35.1595, lon:126.8526},
-    "대전": {lat:36.3504, lon:127.3845},
-    "수원": {lat:37.2636, lon:127.0286},
-    "제주": {lat:33.4996, lon:126.5312}
-  };
 
   var PICKS = {
     "freeze|clear":     {t:"Winter", a:"새소년", why:"체감 {f}도, 눈도 없는 맑은 겨울 아침. 제목부터 계절인 노래입니다."},
@@ -749,7 +730,7 @@
   var FOG = [45,48];
 
   var $ = function(id){ return document.getElementById(id); };
-  var state = {city:"서울", busy:false, last:null, run:0, t0:0, jingle:null};
+  var state = {city:"서울", busy:false, last:null, run:0};
 
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function pad(n){ return (n<10?"0":"")+n; }
@@ -758,63 +739,34 @@
     var w = ["일","월","화","수","목","금","토"][d.getDay()];
     return d.getFullYear()+". "+pad(d.getMonth()+1)+". "+pad(d.getDate())+". "+w;
   }
-  function fmtClock(d){ return pad(d.getHours())+":"+pad(d.getMinutes()); }
-  function getJSON(url, timeoutMs){
-    var opt = {cache:"no-store"}, ctl = null, tId = null;
-    if(typeof AbortController !== "undefined"){
-      ctl = new AbortController(); opt.signal = ctl.signal;
-      tId = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, timeoutMs || 5000);
-    }
-    return fetch(url, opt).then(function(r){
-      if(tId) clearTimeout(tId);
-      if(!r.ok) throw new Error("HTTP "+r.status);
-      return r.json();
-    }).catch(function(e){ if(tId) clearTimeout(tId); throw e; });
+  var scenarios = [
+    {code:0, temp:[8,28], humid:[32,63], wind:[1,5]},
+    {code:2, temp:[8,24], humid:[44,72], wind:[1,6]},
+    {code:3, temp:[5,21], humid:[50,78], wind:[1,5]},
+    {code:61,temp:[7,22], humid:[72,96], wind:[2,7], rain:[1,8]},
+    {code:80,temp:[14,29],humid:[61,94], wind:[2,8], rain:[1,6]},
+    {code:71,temp:[-9,1], humid:[63,92], wind:[1,6], snow:[0.2,2]},
+    {code:45,temp:[4,17], humid:[88,99], wind:[0,2]},
+    {code:2, temp:[7,21], humid:[39,70], wind:[1,5], dust:[76,120,42,68]},
+    {code:3, temp:[9,23], humid:[27,54], wind:[2,7], dust:[150,190,19,33]}
+  ];
+  var previousScenario = Object.create(null);
+  function between(bounds){
+    return Math.round((bounds[0]+Math.random()*(bounds[1]-bounds[0]))*10)/10;
   }
-
-  function fetchWeather(city){
-    var c = CITIES[city];
-    var fUrl = "https://api.open-meteo.com/v1/forecast?latitude="+c.lat+"&longitude="+c.lon+
-      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,showers,snowfall,"+
-      "weather_code,cloud_cover,wind_speed_10m,is_day&daily=snowfall_sum&past_days=7&forecast_days=1&timezone=auto";
-    var aUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+c.lat+"&longitude="+c.lon+
-      "&current=pm10,pm2_5&timezone=auto";
-
-    return Promise.all([
-      getJSON(fUrl, 5000),
-      getJSON(aUrl, 4500).catch(function(){ return null; })
-    ]).then(function(out){
-      var d = out[0], aq = out[1], cur = d.current || {};
-      var daily = (d.daily && d.daily.snowfall_sum) ? d.daily.snowfall_sum : [];
-      var past = 0;
-      for(var i=0;i<daily.length-1;i++){ past += (daily[i]||0); }
-      return {
-        city: city,
-        temp: cur.temperature_2m,
-        feels: (cur.apparent_temperature!=null? cur.apparent_temperature : cur.temperature_2m),
-        humidity: cur.relative_humidity_2m,
-        precip: cur.precipitation || 0,
-        rain: cur.rain || 0,
-        showers: cur.showers || 0,
-        snowfall: cur.snowfall || 0,
-        code: (cur.weather_code!=null? cur.weather_code : 3),
-        cloud: cur.cloud_cover,
-        wind: cur.wind_speed_10m,
-        isDay: cur.is_day,
-        snowPast: past,
-        pm25: aq && aq.current ? aq.current.pm2_5 : null,
-        pm10: aq && aq.current ? aq.current.pm10 : null,
-        demo: false,
-        sources: ["날씨 Open-Meteo"].concat(aq && aq.current ? ["대기질 Open-Meteo Air Quality (CAMS)"] : [])
-      };
-    });
-  }
-
-  function demoWeather(city){
+  function randomWeather(city){
+    var last = previousScenario[city];
+    var i = Math.floor(Math.random()*(scenarios.length-(last == null ? 0 : 1)));
+    if(last != null && i >= last) i++;
+    previousScenario[city] = i;
+    var p = scenarios[i], temp = between(p.temp), wind = between(p.wind);
+    var rain = p.rain ? between(p.rain) : 0, snow = p.snow ? between(p.snow) : 0;
     return {
-      city: city, temp: 5.8, feels: 3, humidity: 82, precip: 0, rain: 0, showers: 0,
-      snowfall: 0, code: 3, cloud: 90, wind: 3.4, isDay: 0, snowPast: 0,
-      pm25: null, pm10: null, demo: true, sources: ["날씨 Open-Meteo (연결 실패 · 예시 값)"]
+      city:city, temp:temp, feels:temp-(temp<18 ? wind*0.6 : 0), humidity:between(p.humid),
+      precip:rain, rain:rain, showers:p.code===80 ? rain : 0, snowfall:snow,
+      code:p.code, wind:wind, snowPast:snow>0 && Math.random()<0.4 ? 0 : 1,
+      pm10:p.dust ? between(p.dust.slice(0,2)) : between([16,47]),
+      pm25:p.dust ? between(p.dust.slice(2)) : between([6,19])
     };
   }
 
@@ -838,7 +790,7 @@
   function choosePick(w){
     var month = new Date().getMonth() + 1;
     var snowing = (w.snowfall > 0 || SNOW.indexOf(w.code) >= 0);
-    if(snowing && month >= 10 && month <= 12 && !(w.snowPast > 0)){
+    if(snowing && month >= 10 && month <= 12 && w.snowPast === 0){
       return Object.assign({}, PICKS["special|firstsnow"], {sky:"firstsnow", band:"special"});
     }
     if(FOG.indexOf(w.code) >= 0){
@@ -888,12 +840,15 @@
   }
 
   /* ── 징글 ── */
-  var ac = null;
+  var ac = null, jingleOut = null;
+  function stopJingle(){
+    if(jingleOut){ jingleOut.disconnect(); jingleOut = null; }
+  }
   function ensureAudio(){
     var AC = window.AudioContext || window.webkitAudioContext;
     if(!AC) return null;
     if(!ac){ try { ac = new AC(); } catch(e){ return null; } }
-    if(ac.state === "suspended"){ try { ac.resume(); } catch(e){} }
+    if(ac.state === "suspended"){ try { ac.resume().catch(function(){}); } catch(e){} }
     return ac;
   }
   function tone(ctx, freq, at, dur, vol, type){
@@ -903,12 +858,15 @@
     g.gain.setValueAtTime(0, at);
     g.gain.linearRampToValueAtTime(vol, at + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    o.connect(g); g.connect(ctx.destination);
+    o.connect(g); g.connect(jingleOut);
     o.start(at); o.stop(at + dur + 0.03);
   }
   function playJingle(){
     var ctx = ensureAudio();
     if(!ctx) return Promise.resolve();
+    stopJingle();
+    var output = jingleOut = ctx.createGain();
+    output.connect(ctx.destination);
     var t = ctx.currentTime + 0.06;
     var seq = [[0,880],[0.17,880],[0.34,1174.66],[0.51,880],[0.68,1318.51],[0.85,1174.66],[1.10,1760]];
     for(var i=0;i<seq.length;i++){
@@ -917,127 +875,74 @@
       tone(ctx, f/2, t+dt, last?1.05:0.22, last?0.07:0.05, "sine");
     }
     tone(ctx, 110, t, 2.0, 0.05, "sine");
-    return wait(1980);
+    return wait(2220).then(function(){ if(jingleOut === output) stopJingle(); });
   }
 
-  /* ── 낭독 ── */
-  var voice = null;
-  function tts(){ return window.speechSynthesis || null; }
-  function loadVoice(){
-    var syn = tts(); if(!syn) return;
-    var list = syn.getVoices() || [];
-    for(var i=0;i<list.length;i++){
-      if(/^ko([-_]KR)?$/i.test(list[i].lang)){ voice = list[i]; return; }
-    }
-    for(var j=0;j<list.length;j++){
-      if(list[j].lang && list[j].lang.toLowerCase().indexOf("ko") === 0){ voice = list[j]; return; }
-    }
-  }
-  if(tts()){ loadVoice(); tts().onvoiceschanged = loadVoice; }
-  function primeSpeech(){
-    var syn = tts(); if(!syn) return;
-    try{
-      var u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "ko-KR";
-      syn.speak(u);
-    }catch(e){}
-  }
-  /* 한 문장씩 읽고, 끝나면 알려 준다. 음성이 막혀도 타이머가 이어받는다. */
-  function speakLine(text, onEnd){
-    var syn = tts(); if(!syn) return false;
-    try{
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = "ko-KR"; u.rate = 0.94; u.pitch = 1.06;
-      if(voice) u.voice = voice;
-      var settled = false;
-      u.onend = function(){ if(!settled){ settled = true; onEnd(); } };
-      u.onerror = function(){ if(!settled){ settled = true; } };  /* 타이머가 마저 진행 */
-      syn.cancel();
-      syn.speak(u);
-      return true;
-    }catch(e){ return false; }
-  }
-
-  /* ── 화면 ── */
-  var capTimers = [];
-  function clearCaps(){ capTimers.forEach(clearTimeout); capTimers = []; }
-
-  function setCap(html){
-    var el = $("capline");
-    el.classList.remove("on");
-    setTimeout(function(){ el.innerHTML = html; el.classList.add("on"); }, 90);
-  }
-  function setBubble(html){
-    $("bubbleText").innerHTML = html;
-  }
-
-  /* 낭독 진행기: 문장이 끝나면 다음 문장, 다 끝나면 결과 공개 */
-  var narr = { timers: [], poll: null, done: true };
+  /* ── 옹알이 효과음: 사람 목소리나 녹음 없이 짧은 합성음만 사용 ── */
+  var chatterOut = null, captionTimer = null;
   function stopNarration(){
-    narr.timers.forEach(clearTimeout);
-    narr.timers = [];
-    if(narr.poll){ clearInterval(narr.poll); narr.poll = null; }
-    narr.done = true;
-    var syn = tts();
-    if(syn){ try{ syn.cancel(); }catch(e){} }
+    clearTimeout(captionTimer);
+    captionTimer = null;
+    if(chatterOut){ chatterOut.disconnect(); chatterOut = null; }
+    setTalking(false);
   }
-  function narrate(segs, onDone){
-    stopNarration();
-    narr.done = false;
-    var i = 0;
-    var guard = setTimeout(finish, 24000);   /* 30초 체험 규칙 안전장치 */
-    narr.timers.push(guard);
 
-    function finish(){
-      if(narr.done) return;
-      narr.done = true;
-      narr.timers.forEach(clearTimeout);
-      narr.timers = [];
-      if(narr.poll){ clearInterval(narr.poll); narr.poll = null; }
-      onDone();
+  function setCap(html){ $("capline").innerHTML = html; }
+
+  function playChatter(text, output){
+    if(!output || !ac || ac.state !== "running") return;
+    var letters = Array.from(text.replace(/[\s.,!?·—]/g,"")).map(function(ch){ return ch.codePointAt(0); });
+    var t = ac.currentTime+0.035, count = Math.min(14, Math.max(4, Math.ceil(letters.length/2)));
+    for(var i=0;i<count;i++){
+      var seed = letters[(i*2)%letters.length] || 0;
+      var base = 225+(seed%19)*12+(i%3===1 ? 34 : 0);
+      var dur = 0.062+(seed%6)*0.008;
+      var osc = ac.createOscillator(), overtone = ac.createOscillator();
+      var g = ac.createGain(), overtoneGain = ac.createGain();
+      osc.type = "triangle"; overtone.type = "sine";
+      osc.frequency.setValueAtTime(base,t);
+      osc.frequency.exponentialRampToValueAtTime(base*(i===count-1 ? 0.74 : 1.20),t+dur);
+      overtone.frequency.setValueAtTime(base*(2.5+(seed%3)*0.17),t);
+      overtone.frequency.exponentialRampToValueAtTime(base*2.15,t+dur);
+      overtoneGain.gain.value = 0.17;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.055,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      osc.connect(g); overtone.connect(overtoneGain); overtoneGain.connect(g); g.connect(output);
+      osc.start(t); overtone.start(t); osc.stop(t+dur+0.01); overtone.stop(t+dur+0.01);
+      t += 0.091+(seed%7)*0.008+(i%4===2 ? 0.043 : 0);
+    }
+  }
+
+  function narrate(segs,onDone){
+    stopNarration();
+    var myRun = state.run, i=0;
+    if(ac && ac.state==="running"){
+      try{ chatterOut=ac.createGain(); chatterOut.connect(ac.destination); }catch(e){}
     }
     function step(){
-      if(narr.done) return;
-      if(i >= segs.length){ finish(); return; }
-      var s = segs[i];
+      if(myRun !== state.run || !state.busy) return;
+      if(i>=segs.length){ stopNarration(); onDone(); return; }
+      var s=segs[i++];
       setCap(s.cap);
-      if(s.bubble) setBubble(s.bubble);
-
-      var moved = false;
-      var shownAt = Date.now();
-      var capTimer;
-
-      function next(){
-        if(moved || narr.done) return;
-        moved = true;
-        clearTimeout(capTimer);
-        if(narr.poll){ clearInterval(narr.poll); narr.poll = null; }
-        i++; step();
-      }
-      /* 음성 onend가 안 와도, 말이 끝난 게 확인되면 다음 문장으로.
-         음성이 아예 없거나 막힌 브라우저에서는 2초 안팎으로 넘어가 엽서가 곧바로 열린다. */
-      narr.poll = setInterval(function(){
-        if(moved || narr.done) return;
-        if(Date.now() - shownAt < 1900) return;
-        var speaking = false;
-        try{ var syn = tts(); speaking = !!(syn && (syn.speaking || syn.pending)); }catch(e){}
-        if(!speaking) next();
-      }, 350);
-      capTimer = setTimeout(next, Math.max(5000, Math.round(s.text.length * 180) + 2000));
-      narr.timers.push(capTimer);
-      speakLine(s.text, next);
+      setTalking(true);
+      try{ playChatter(s.text,chatterOut); }catch(e){}
+      var hold=Math.max(1700, Math.min(3600, 800+s.text.length*63));
+      captionTimer=setTimeout(step,hold);
     }
     step();
   }
 
   function reset(){
     stopNarration();
-    clearCaps();
+    stopJingle();
+    $("skip").hidden = true;
+    $("newsData").textContent = "—";
+    state.last = null;
     setTalking(false);
     $("lamp").classList.remove("on");
     $("cardwrap").classList.remove("open");
-    $("capline").classList.remove("on");
     $("capline").innerHTML = "—";
-    setBubble("—");
     $("anchor").setAttribute("class", "anchor");
     $("pcDust").style.display = "none";
     $("pcDust").innerHTML = "";
@@ -1076,8 +981,6 @@
     $("pcArtist").textContent = pick.a;
     setCover(pick);
     $("pcWhy").textContent = reason;
-    $("pcSource").textContent = w.sources.join(" · ");
-    $("pcBadge").textContent = w.demo ? "예시 데이터" : "";
     var dust = dustInfo(w);
     if(dust){
       $("pcDust").style.display = "flex";
@@ -1088,68 +991,78 @@
       $("pcDust").style.display = "none";
       $("pcDust").innerHTML = "";
     }
-    $("meta").innerHTML = w.demo
-      ? "<b>날씨 연결에 실패해 예시 값으로 보여 드립니다.</b> 실제 값이 아닙니다."
-      : "고른 도시: "+esc(w.city)+" · "+fmtClock(new Date())+" 기준 · 자막은 낭독과 함께 흐릅니다.";
+    $("meta").textContent = "고른 도시: "+w.city+" · 임의로 만든 방송이에요.";
   }
 
   function shareText(w, pick, reason, dust){
     var f = Math.round(w.feels);
-    return "오늘의 아나운서 픽 — "+w.city+" · "+fmtDate(new Date())+"\n"+
+    return "[랜덤 날씨 · 모의 데이터]\n"+
+      "오늘의 아나운서 픽 — "+w.city+" · "+fmtDate(new Date())+"\n"+
       "체감 "+f+"도 · "+SKY_LABEL[pick.sky]+"\n"+
       (dust ? "미세먼지 "+dust.label+" (PM10 "+(dust.pm10!=null?Math.round(dust.pm10):"—")+
               " · PM2.5 "+(dust.pm25!=null?Math.round(dust.pm25):"—")+" ㎍/㎥)\n" : "")+
       pick.a+" — "+pick.t+"\n"+
-      "“"+reason+"”\n\n"+
-      "날씨 "+w.sources.join(" · ");
+      "“"+reason+"”";
   }
 
-  function startBroadcast(w){
+  function startBroadcast(w, myRun){
+    if(myRun !== state.run || !state.busy) return;
     var pick = choosePick(w);
     var reason = fill(pick.why, w);
     var f = Math.round(w.feels);
     var dust = dustInfo(w);
     var dustSay = dust ? " 미세먼지 "+dust.label+"입니다." : "";
+    $("newsData").textContent = w.city+" · 체감 "+f+"도 · "+SKY_LABEL[pick.sky];
 
     var segs = [
-      {text:"안녕하십니까. "+w.city+", 오늘 날씨입니다.",
-       cap:"안녕하십니까. <b>"+esc(w.city)+"</b>, 오늘 날씨입니다.",
-       bubble:"<span class='b-mark'>"+esc(w.city)+"</span>, 체감 "+f+"도 · "+esc(SKY_LABEL[pick.sky])},
+      {text:"안녕하십니까. "+w.city+", 오늘의 랜덤 날씨입니다.",
+       cap:"안녕하십니까. <b>"+esc(w.city)+"</b>, 오늘의 랜덤 날씨입니다."},
       {text:"체감 "+f+"도, "+SKY_SPEECH[pick.sky]+"."+dustSay,
-       cap:"체감 <b>"+f+"도</b>, "+esc(SKY_SPEECH[pick.sky])+"."+(dust? " 미세먼지 <b>"+esc(dust.label)+"</b>." : ""),
-       bubble:"체감 <span class='b-mark'>"+f+"도</span> · "+esc(SKY_LABEL[pick.sky])},
+       cap:"체감 <b>"+f+"도</b>, "+esc(SKY_SPEECH[pick.sky])+"."+(dust? " 미세먼지 <b>"+esc(dust.label)+"</b>." : "")},
       {text:"오늘의 아나운서 픽은 "+pick.a+"의 "+pick.t+"입니다.",
-       cap:"오늘의 아나운서 픽은 <b>"+esc(pick.a)+"</b>의 <b>"+esc(pick.t)+"</b>입니다.",
-       bubble:"픽은 <span class='b-mark'>"+esc(pick.a)+"</span>의 "+esc(pick.t)},
+       cap:"오늘의 아나운서 픽은 <b>"+esc(pick.a)+"</b>의 <b>"+esc(pick.t)+"</b>입니다."},
       {text:reason,
-       cap:esc(reason),
-       bubble:"<span class='b-mark'>"+esc(pick.a)+"</span> — "+esc(pick.t)}
+       cap:esc(reason)}
     ];
 
-    var myRun = state.run;
-    var waitMore = Math.max(0, 1850 - (Date.now() - state.t0));
-    Promise.all([state.jingle, wait(waitMore)]).then(function(){
-      if(myRun !== state.run) return;
-      setMood(pick);
-      $("srcLine").textContent = w.sources.join(" · ")+" · 위치는 고른 도시만 사용합니다.";
-      setTalking(true);
-      showCard(w, pick, reason);
-      state.last = {w:w, pick:pick, reason:reason, dust:dust, text:shareText(w, pick, reason, dust)};
-      narrate(segs, finishBroadcast);
-    });
+    setMood(pick);
+    showCard(w,pick,reason);
+    state.last = {w:w,pick:pick,reason:reason,text:shareText(w,pick,reason,dust)};
+    $("skip").hidden = false;
+    narrate(segs,function(){ finishBroadcast(false); });
   }
 
-  function finishBroadcast(){
+  function finishBroadcast(skipped){
     if(!state.busy) return;
     state.busy = false;
+    var focusPostcard = skipped || document.activeElement === $("skip");
+    stopNarration();
+    $("skip").hidden = true;
     setTalking(false);
     $("lamp").classList.remove("on");
-    $("capline").classList.add("on");
     document.body.classList.add("done");
     $("cardwrap").classList.add("open");
     $("play").disabled = false;
     $("play").classList.remove("busy");
-    $("playLabel").textContent = "오늘의 날씨 다시 듣기";
+    $("playLabel").textContent = "랜덤 날씨 뽑기";
+    if(skipped && state.last){
+      var pick = state.last.pick;
+      setCap("<b>"+esc(pick.a)+" · "+esc(pick.t)+"</b><br>"+esc(state.last.reason));
+    }
+    if(focusPostcard) $("postcard").focus();
+  }
+
+  function returnToCities(){
+    state.run++;
+    state.busy = false;
+    reset();
+    document.body.classList.remove("started");
+    $("play").disabled = false;
+    $("play").classList.remove("busy");
+    $("playLabel").textContent = "랜덤 날씨 뽑기";
+    var selected = $("cityline").querySelector('[aria-pressed="true"]');
+    if(selected) selected.focus({preventScroll:true});
+    window.scrollTo(0, 0);
   }
 
   function run(){
@@ -1161,17 +1074,19 @@
     if(window.scrollY > 0) window.scrollTo(0, 0);
     $("play").disabled = true;
     $("play").classList.add("busy");
-    $("playLabel").textContent = "날씨 받는 중";
+    $("playLabel").textContent = "방송 준비 중";
     reset();
+    $("newsData").textContent = state.city+" · 모의 데이터";
+    setCap("오늘의 랜덤 방송을 시작합니다.");
     $("lamp").classList.add("on");
+    $("back").focus({preventScroll:true});
 
-    primeSpeech();
-    state.jingle = playJingle();
-    state.t0 = Date.now();
-
-    fetchWeather(state.city).catch(function(){ return demoWeather(state.city); })
-      .then(startBroadcast)
-      .catch(function(){ startBroadcast(demoWeather(state.city)); });
+    var city=state.city, myRun=state.run;
+    var jingle;
+    try{ jingle=playJingle(); } catch(e){ stopJingle(); jingle=Promise.resolve(); }
+    jingle.then(function(){
+      if(myRun===state.run && state.busy) startBroadcast(randomWeather(city),myRun);
+    });
   }
 
   $("cityline").addEventListener("click", function(e){
@@ -1187,6 +1102,10 @@
 
   $("play").addEventListener("click", run);
   $("again").addEventListener("click", run);
+  $("back").addEventListener("click", returnToCities);
+  $("skip").addEventListener("click", function(){
+    if(state.busy && state.last) finishBroadcast(true);
+  });
 
   $("share").addEventListener("click", function(){
     if(!state.last) return;
@@ -1245,3 +1164,4 @@
 </script>
 </body>
 </html>
+
