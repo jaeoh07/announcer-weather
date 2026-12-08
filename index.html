@@ -38,7 +38,7 @@
     background:repeating-linear-gradient(to bottom, rgba(25,21,16,0) 0 3px, rgba(25,21,16,.028) 3px 4px);
   }
 
-  .sheet{max-width:430px;margin:0 auto;padding:14px 20px 26px;display:flex;flex-direction:column;min-height:100dvh;position:relative}
+  .sheet{--gutter:20px;max-width:430px;margin:0 auto;padding:14px var(--gutter) 26px;display:flex;flex-direction:column;min-height:100dvh;position:relative}
 
   .mast{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
         font-size:9px;letter-spacing:.2em;font-weight:700;text-transform:uppercase}
@@ -60,7 +60,7 @@
   /* ── 스튜디오 무대 ── */
   .scene{position:relative;display:flex;align-items:flex-end;justify-content:center;
          margin:18px 0 0;transition:height .5s ease}
-  .floor{position:absolute;left:-20px;right:-20px;bottom:-6px;height:2px;background:var(--ink);opacity:.9;z-index:2}
+  .floor{position:absolute;inset-inline:calc(-1 * var(--gutter));bottom:-6px;height:2px;background:var(--ink);opacity:.9;z-index:2}
   .anchor{display:block;width:294px;height:auto;position:relative;z-index:1;overflow:visible}
   .anchor #eyes{transform-box:fill-box;transform-origin:50% 50%;transition:transform .07s ease}
   .anchor #brows{transform-box:fill-box;transform-origin:50% 50%;transition:transform .07s ease}
@@ -74,7 +74,7 @@
     position:absolute;z-index:4;left:2px;top:22px;display:inline-flex;align-items:center;gap:6px;
     background:var(--paper-3);border:2px solid var(--ink);padding:4px 8px 3px;
     font-size:8.5px;font-weight:800;letter-spacing:.24em;transform:rotate(-2.2deg);
-    box-shadow:3px 3px 0 rgba(25,21,16,.16);transition:background .18s,color .18s,box-shadow .18s
+    box-shadow:0 3px 0 rgba(25,21,16,.16);transition:background .18s,color .18s,box-shadow .18s
   }
   .lamp .bulb{width:7px;height:7px;border:2px solid var(--ink);border-radius:50%;background:transparent}
   .lamp.on{background:var(--red);color:var(--paper-3);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
@@ -130,19 +130,20 @@
 
   /* ── 뉴스 하단 자막 ── */
   .capband{display:none;margin:-1px 0 0;border:2px solid var(--ink);
-           background:var(--paper-3);box-shadow:3px 3px 0 rgba(25,21,16,.16);position:relative;z-index:3}
+           background:var(--paper-3);box-shadow:0 3px 0 rgba(25,21,16,.16);position:relative;z-index:3}
   body.started .capband{display:block}
   .news-head{display:flex;align-items:center;gap:9px;padding:5px 9px;
              background:var(--ink);color:var(--paper-3);font-size:11px;line-height:1.45;font-weight:700}
   .news-head .tag{background:var(--red);padding:2px 6px;white-space:nowrap;letter-spacing:.05em}
   .news-data{overflow-wrap:anywhere}
-  .capline{margin:0;min-height:42px;padding:8px 10px 9px;font-size:14px;line-height:1.5;color:var(--ink)}
+  .capline{margin:0;min-height:calc(4.5em + 17px);overflow-wrap:anywhere;padding:8px 10px 9px;font-size:14px;line-height:1.5;color:var(--ink)}
+  .capband,.pending,.postcard{margin-inline:calc(-1 * var(--gutter))}
   .capline b{color:var(--red);font-weight:800}
 
   /* ── 방송 중 엽서 자리 (끝나면 진짜 엽서로 바뀐다) ── */
-  .pending{display:none;margin:16px 6px 0 auto;max-width:292px;min-height:252px;padding:14px 16px 15px;
+  .pending{display:none;margin-block:16px 0;min-height:252px;padding:14px 16px 15px;
            border:2px dashed rgba(25,21,16,.42);background:rgba(248,243,230,.55);
-           transform:rotate(-.8deg);text-align:center}
+           text-align:center}
   body.started .pending{display:flex;flex-direction:column;align-items:center;justify-content:center}
   body.done .pending{display:none}
   .pending svg{display:block;width:96px;height:auto;margin:2px auto 9px;opacity:.75}
@@ -155,8 +156,8 @@
   @keyframes resultIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   .postcard{
     position:relative;background:var(--paper-3);border:2px solid var(--ink);border-radius:1px;
-    padding:12px 14px 11px;transform:rotate(-1.4deg);box-shadow:6px 6px 0 rgba(25,21,16,.13);
-    margin:0 6px 0 auto;max-width:292px
+    padding:12px 14px 11px;box-shadow:0 5px 0 rgba(25,21,16,.13);
+    margin-block:0
   }
   .postcard::before{content:"";position:absolute;inset:4px;border:1px dashed rgba(25,21,16,.28);pointer-events:none}
   .pc-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
@@ -217,7 +218,7 @@
   .pc-art[data-sky="dust"] .cv-dust{display:block}
   .pc-art[data-sky="snow"] .cv-ground,
   .pc-art[data-sky="firstsnow"] .cv-ground{display:none}
-  .pc-why{margin:9px 0 0;font-size:10.5px;line-height:1.62;color:var(--ink);border-left:3px solid var(--red);padding-left:9px}
+  .pc-why{margin:9px 0 0;font-size:13px;line-height:1.62;color:var(--ink);border-left:3px solid var(--red);padding-left:9px}
   .pc-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
            margin-top:10px;padding-top:7px;border-top:1px solid rgba(25,21,16,.22);
            font-size:8.5px;line-height:1.5;color:var(--ink-2)}
@@ -294,6 +295,15 @@
     .pc-art{width:80px;height:80px}
     .pc-songrow{gap:9px}
   }
+  #weatherArt > *{display:none;opacity:.68}
+  #weatherArt[data-sky="rain"] .rain,#weatherArt[data-sky="shower"] .rain,
+  #weatherArt[data-sky="snow"] .snow,#weatherArt[data-sky="firstsnow"] .snow{display:block;animation:fall 3s ease-in-out infinite alternate}
+  #weatherArt[data-sky="clear"] .sun,#weatherArt[data-sky="partly"] .sun{display:block;animation:glow 6s ease-in-out infinite alternate}
+  #weatherArt[data-sky="partly"] .cloud,#weatherArt[data-sky="cloudy"] .cloud,
+  #weatherArt[data-sky="fog"] .mist,#weatherArt[data-sky="dust"] .mist,#weatherArt[data-sky="yellowdust"] .mist{display:block;animation:drift 8s ease-in-out infinite alternate}
+  @keyframes fall{to{transform:translate(-3px,11px);opacity:.42}}
+  @keyframes glow{to{opacity:.28;transform:translate(1px,2px)}}
+  @keyframes drift{to{transform:translateX(8px)}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #demo{margin-top:10px;min-height:40px}
   #weatherError{font-size:14px;color:var(--red)}
@@ -329,6 +339,14 @@
           <path d="M232 46 V52 H237" fill="none" stroke="rgba(25,21,16,.35)" stroke-width="1.3"/>
           <rect x="200" y="150" width="46" height="30" fill="#f8f3e6" stroke="rgba(25,21,16,.35)" stroke-width="1.4"/>
           <path d="M206 172 l7-7 6 4 7-8 7 6" fill="none" stroke="rgba(25,21,16,.30)" stroke-width="1.2"/>
+        </g>
+
+        <g id="weatherArt" aria-hidden="true" pointer-events="none" fill="none" stroke-linecap="round">
+          <path class="rain" stroke="#496679" stroke-width="2" d="M32 30l-5 10m36 16-5 10m129-44-5 10m30 62-5 10m-174-6-5 10m161-41-5 10"/>
+          <g class="snow" fill="#fffaf0" stroke="#807768"><circle cx="26" cy="26" r="3"/><circle cx="64" cy="60" r="2"/><circle cx="181" cy="52" r="3"/><circle cx="220" cy="89" r="3"/></g>
+          <path class="cloud" fill="#f5efdf" stroke="#878277" d="M18 51q0-7 8-8q5-16 16-7q8-3 11 6q12 1 10 9z M170 77q1-7 9-8q6-13 14-6q7-3 11 6q10 1 9 8z"/>
+          <path class="sun" stroke="#b28436" stroke-width="3" d="M35 22l-9 17m25-11-7 20m25-14-5 18"/>
+          <path class="mist" stroke="#95836a" stroke-width="3" d="M18 44h47m-34 11h26m121 34h52m-41 10h23"/>
         </g>
 
         <!-- 비: 우산 -->
@@ -983,6 +1001,7 @@
     $("skip").hidden = true;
     $("newsData").textContent = "—";
     state.last = null;
+    delete $("weatherArt").dataset.sky;
     setTalking(false);
     $("lamp").classList.remove("on");
     $("cardwrap").classList.remove("open");
@@ -1056,22 +1075,22 @@
     if(myRun !== state.run || !state.busy) return;
     var pick = choosePick(w);
     var reason = fill(pick.why, w);
+    var lines = [reason, activity(w,pick.sky)];
     if(w.time){
       var tracks = {
-        clear:["민들레","우효","맑은 하늘 아래 피어난 꽃을 떠올리며 ‘민들레’를 골랐습니다."],
-        partly:["Wonder","아도이","구름 사이로 하늘이 조금씩 드러나는 모습이 ‘Wonder’라는 제목의 호기심과 닮았어요."],
-        cloudy:["Antifreeze","검정치마","잿빛 하늘에 온기를 보태고 싶어, 얼지 않겠다는 제목의 ‘Antifreeze’를 골랐어요."],
-        rain:["유자차","브로콜리너마저","빗소리를 들으면 따뜻한 찻잔을 감싸고 싶어져서 ‘유자차’를 골랐어요."],
-        shower:["위잉위잉","혁오","처마를 갑자기 두드리는 빗소리에 ‘위잉위잉’의 반복되는 제목을 겹쳐 들려드릴게요."],
-        snow:["기억을 걷는 시간","넬","눈 위에 남는 발자국을 보듯 기억을 한 걸음씩 따라가는 제목이라 골랐습니다."],
-        fog:["섬","검정치마","안개가 건물을 하나씩 떼어 놓는 풍경이 물 위의 ‘섬’을 닮았어요."]
+        clear:["민들레","우효","하늘의 윤곽이 또렷한 날엔 작은 꽃 한 송이도 눈에 들어오죠.","우효의 ‘민들레’는 그렇게 작은 것에 오래 시선을 두는 다정함과 어울려요.","한 곡이 흐르는 동안 창밖에서 마음에 드는 색 하나를 찾아보세요."],
+        partly:["Wonder","아도이","구름 사이로 하늘빛이 보였다 숨었다 합니다.","‘Wonder’의 몽롱한 분위기를 따라가면 익숙한 풍경도 잠시 낯설게 느껴져요.","창가에서 구름 한 점의 모양이 어떻게 바뀌는지 지켜보세요."],
+        cloudy:["Antifreeze","검정치마","구름이 하늘을 한 겹 덮어 거리의 색이 차분해졌습니다.","그 잿빛 풍경에 얼어붙지 않겠다는 ‘Antifreeze’의 온기를 보태고 싶었어요.","따뜻한 잔을 두 손으로 감싸고 첫 소절을 맞아보세요."],
+        rain:["유자차","브로콜리너마저","창문을 두드리는 빗소리 사이로 잠깐씩 고요한 틈이 생기죠.","‘유자차’의 담담한 위로가 그 틈으로 스며드는 것 같아 오늘의 곡으로 골랐습니다.","차 한 잔을 천천히 저으며 빗방울과 노래가 번갈아 들리는 순간을 찾아보세요."],
+        shower:["위잉위잉","혁오","갑자기 굵어진 빗방울에 거리의 박자가 달라집니다.","‘위잉위잉’의 반복되는 기타 리듬을 그 불규칙한 빗소리에 포개 듣고 싶었어요.","실내에서 손끝으로 박자를 짚으며 두 리듬이 만나는 때를 찾아보세요."],
+        snow:["기억을 걷는 시간","넬","눈이 풍경을 덮으면 지나온 자국 하나도 또렷해 보이죠.","‘기억을 걷는 시간’의 아련한 분위기가 발자국을 거슬러 걷는 마음과 닮았습니다.","창가에서 떠오르는 겨울 풍경 하나를 엽서에 적어보세요."],
+        fog:["섬","검정치마","안개가 건물 사이를 지워 지붕들이 따로 떠 있는 듯합니다.","검정치마의 ‘섬’이라는 제목을 오늘 풍경에 붙이면 그 고요한 거리감이 살아나요.","가까운 창틀과 멀리 흐려진 윤곽을 번갈아 바라보며 들어보세요."]
       };
       var track = tracks[pick.sky];
       pick.t = track[0]; pick.a = track[1];
-      reason = track[2];
+      lines = track.slice(2);
     }
-    var suggestion = activity(w,pick.sky);
-    reason += " "+suggestion;
+    reason = lines.join(" ");
     var f = Math.round(w.feels);
     var dust = dustInfo(w);
     var dustSay = dust ? " 미세먼지 "+dust.label+"입니다." : "";
@@ -1083,12 +1102,10 @@
       {text:"체감 "+f+"도, "+SKY_SPEECH[pick.sky]+"."+dustSay,
        cap:"체감 <b>"+f+"도</b>, "+esc(SKY_SPEECH[pick.sky])+"."+(dust? " 미세먼지 <b>"+esc(dust.label)+"</b>." : "")},
       {text:"오늘의 아나운서 픽은 "+pick.a+"의 "+pick.t+"입니다.",
-       cap:"오늘의 아나운서 픽은 <b>"+esc(pick.a)+"</b>의 <b>"+esc(pick.t)+"</b>입니다."},
-      {text:reason.slice(0,-suggestion.length).trim(),
-       cap:esc(reason.slice(0,-suggestion.length).trim())},
-      {text:suggestion, cap:esc(suggestion)}
-    ];
+       cap:"오늘의 아나운서 픽은 <b>"+esc(pick.a)+"</b>의 <b>"+esc(pick.t)+"</b>입니다."}
+    ].concat(lines.map(function(line){return {text:line, cap:esc(line)};}));
 
+    $("weatherArt").dataset.sky = pick.sky;
     setMood(pick);
     showCard(w,pick,reason);
     state.last = {w:w,pick:pick,reason:reason,text:shareText(w,pick,reason,dust)};
@@ -1111,7 +1128,7 @@
     $("playLabel").textContent = "오늘 실제 날씨 듣기";
     if(skipped && state.last){
       var pick = state.last.pick;
-      setCap("<b>"+esc(pick.a)+" · "+esc(pick.t)+"</b><br>"+esc(state.last.reason));
+      setCap("<b>"+esc(pick.a)+" · "+esc(pick.t)+"</b> · 선곡 이야기는 아래 엽서에서 확인하세요.");
     }
     if(focusPostcard) $("postcard").focus();
   }
