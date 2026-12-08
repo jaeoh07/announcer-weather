@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#efe7d4">
-<meta name="description" content="랜덤 날씨 뉴스와 어울리는 인디록 한 곡. 오늘의 아나운서 픽.">
+<meta name="description" content="우리 도시 날씨 뉴스와 어울리는 인디록 한 곡. 오늘의 아나운서 픽.">
 <title>오늘의 아나운서 픽</title>
 <style>
   :root{
@@ -295,7 +295,11 @@
     .pc-songrow{gap:9px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+#demo{margin-top:10px;min-height:40px}
+  #weatherError{font-size:14px;color:var(--red)}
+  #hint{font-size:12px}
+  #hint a{color:inherit}
+  </style>
 </head>
 <body>
 <div class="sheet">
@@ -310,7 +314,7 @@
     <div class="hero-copy">
       <p class="kicker">제1회 · 오늘의 방송</p>
       <h1>오늘의<br><span class="mark">아나운서 픽</span></h1>
-      <p class="dek">지역을 고르면 아나운서가 랜덤 날씨와 그날에 어울리는 인디록 한 곡을 전해 드려요.</p>
+      <p class="dek">지역을 고르면 아나운서가 오늘의 날씨를 읽고, 지금 해 볼 일과 인디록 한 곡을 골라 드려요.</p>
     </div>
 
     <section class="scene" id="scene">
@@ -461,7 +465,7 @@
       </div>
     </section>
     <div class="capband" id="capband">
-      <div class="news-head"><span class="tag">랜덤 날씨</span><span class="news-data" id="newsData">—</span></div>
+      <div class="news-head"><span class="tag" id="modeTag">오늘 날씨</span><span class="news-data" id="newsData">—</span></div>
       <p class="capline" id="capline" aria-live="polite" aria-atomic="true">—</p>
     </div>
     <nav class="broadcast-nav" aria-label="방송 조작">
@@ -483,11 +487,13 @@
 
       <button class="cta" id="play">
         <span class="tick" aria-hidden="true"></span>
-        <span id="playLabel">랜덤 날씨 뽑기</span>
+        <span id="playLabel">오늘 실제 날씨 듣기</span>
         <span class="arrow" aria-hidden="true">↗</span>
       </button>
-      <p class="fine" id="hint"><b>모의 데이터예요.</b> 실제 날씨와 달라요. 소리 없이도 자막으로 볼 수 있어요.</p>
-      <p class="steps" aria-hidden="true"><span>01 징글</span><span>02 랜덤 날씨</span><span>03 오늘의 한 곡</span></p>
+      <p id="weatherError" role="alert" hidden></p>
+      <button id="demo" class="broadcast-action" type="button">체험 · 모의 데이터예요</button>
+      <p class="fine" id="hint">날씨 제공 · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · 선택한 도시 중심 기준</p>
+      <p class="steps" aria-hidden="true"><span>01 징글</span><span>02 지역 날씨</span><span>03 오늘의 한 곡</span></p>
     </div>
 
     <div class="pending" id="pending">
@@ -642,8 +648,8 @@
         </div>
         <p class="pc-why" id="pcWhy">—</p>
         <div class="pc-foot">
-          <span class="note">실제 날씨와 다릅니다.</span>
-          <span class="badge">랜덤 날씨</span>
+          <span class="note" id="cardSource"></span>
+          <span class="badge" id="cardMode"></span>
         </div>
       </article>
 
@@ -658,7 +664,7 @@
 
   <footer class="foot">
     <p class="fg">방송 안내</p>
-    <p>날씨와 대기질은 방송마다 임의로 정해지는 모의 데이터예요.</p>
+    <p>오늘 날씨는 Open-Meteo의 도시별 기상 모델 자료입니다. 체험 방송의 날씨와 대기질은 모의 데이터예요.</p>
     <p>음악은 제목과 아티스트만 표시합니다. 음원 재생·가사·이미지는 쓰지 않습니다.</p>
     <p>로그인·회원가입·개인정보 수집이 없습니다.</p>
   </footer>
@@ -770,6 +776,44 @@
     };
   }
 
+  var centers = {
+    서울:[37.5665,126.9780], 부산:[35.1796,129.0756], 대구:[35.8714,128.6014], 인천:[37.4563,126.7052],
+    광주:[35.1595,126.8526], 대전:[36.3504,127.3845], 수원:[37.2636,127.0286], 제주:[33.4996,126.5312]
+  };
+  async function currentWeather(city){
+    var point = centers[city];
+    var fields = ["temperature_2m","apparent_temperature","relative_humidity_2m","weather_code","wind_speed_10m"];
+    var query = new URLSearchParams({latitude:point[0], longitude:point[1], current:fields.join(","),
+                                     timezone:"Asia/Seoul", wind_speed_unit:"ms"});
+    var controller = new AbortController();
+    var timeout = setTimeout(function(){controller.abort();}, 8000);
+    try {
+      var response = await fetch("https://api.open-meteo.com/v1/forecast?"+query,
+        {signal:controller.signal, credentials:"omit", referrerPolicy:"no-referrer", cache:"no-store"});
+      if(!response.ok) throw new Error("날씨 제공처가 오류를 반환했어요 (HTTP "+response.status+").");
+      var c = (await response.json()).current;
+      if(!c || !fields.every(function(key){return Number.isFinite(c[key]);}) ||
+         !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(c.time))
+        throw new Error("제공처의 날씨 자료가 불완전해요.");
+      var age = Date.now()-Date.parse(c.time+":00+09:00");
+      if(!Number.isFinite(age) || age>90*60000 || age < -15*60000 ||
+         c.time.slice(0,10)!==new Date(Date.now()+9*3600000).toISOString().slice(0,10))
+        throw new Error("오늘의 최신 날씨 자료가 아직 도착하지 않았어요.");
+      if(![0,1,2,3].concat(FOG,RAIN,SNOW,SHOWER).includes(c.weather_code))
+        throw new Error("제공처의 날씨 코드를 해석할 수 없어요.");
+      return {city:city,time:c.time,code:c.weather_code,temp:c.temperature_2m,feels:c.apparent_temperature,
+              humidity:c.relative_humidity_2m,wind:c.wind_speed_10m};
+    } finally {clearTimeout(timeout);}
+  }
+  function activity(w,sky){
+    if([95,96,99].includes(w.code)) return "실내에서 오늘의 플레이리스트를 만들어 보세요.";
+    if(["rain","shower","snow","firstsnow","fog","dust","yellowdust"].includes(sky))
+      return "창가에서 하늘색을 골라 엽서 한 줄을 써 보세요.";
+    if(w.feels>=27) return "시원한 곳에서 물 한 잔과 함께 이 곡을 들어 보세요.";
+    if(w.feels<=5) return "따뜻한 차를 우리며 첫 소절에 귀를 기울여 보세요.";
+    return "집 앞을 한 곡 길이만큼 걸으며 하늘을 올려다보세요.";
+  }
+  function modeName(w){return w.time ? "오늘 날씨" : "체험 · 모의 데이터";}
   function bandOf(f){
     if(f == null || isNaN(f)) return "cool";
     if(f <= -5) return "freeze";
@@ -973,7 +1017,7 @@
                    "바람 "+(w.wind!=null? Math.round(w.wind):"—")+"m/s"];
     if(w.precip > 0) metrics.push("강수 "+w.precip.toFixed(1)+"mm");
 
-    $("pcDate").textContent = fmtDate(new Date());
+    $("pcDate").textContent = w.time ? w.time.slice(0,10) : fmtDate(new Date());
     $("pcCity").textContent = w.city;
     $("pcWeather").textContent = "체감 "+f+"도 · "+SKY_LABEL[pick.sky];
     $("pcMetrics").textContent = metrics.join(" · ");
@@ -991,13 +1035,16 @@
       $("pcDust").style.display = "none";
       $("pcDust").innerHTML = "";
     }
-    $("meta").textContent = "고른 도시: "+w.city+" · 임의로 만든 방송이에요.";
+    $("cardSource").textContent = w.time ? "Open-Meteo · "+w.time.replace("T"," ")+" KST" : "방송용 모의 데이터예요.";
+    $("cardMode").textContent = modeName(w);
+    $("again").textContent = w.time ? "최신 날씨 다시 듣기" : "다른 모의 날씨 뽑기";
+    $("meta").textContent = w.city+" · "+$("cardSource").textContent;
   }
 
   function shareText(w, pick, reason, dust){
     var f = Math.round(w.feels);
-    return "[랜덤 날씨 · 모의 데이터]\n"+
-      "오늘의 아나운서 픽 — "+w.city+" · "+fmtDate(new Date())+"\n"+
+    return "["+modeName(w)+(w.time ? " · Open-Meteo "+w.time.replace("T"," ")+" KST" : "")+"]\n"+
+      "오늘의 아나운서 픽 — "+w.city+" · "+(w.time ? w.time.slice(0,10) : fmtDate(new Date()))+"\n"+
       "체감 "+f+"도 · "+SKY_LABEL[pick.sky]+"\n"+
       (dust ? "미세먼지 "+dust.label+" (PM10 "+(dust.pm10!=null?Math.round(dust.pm10):"—")+
               " · PM2.5 "+(dust.pm25!=null?Math.round(dust.pm25):"—")+" ㎍/㎥)\n" : "")+
@@ -1009,20 +1056,37 @@
     if(myRun !== state.run || !state.busy) return;
     var pick = choosePick(w);
     var reason = fill(pick.why, w);
+    if(w.time){
+      var tracks = {
+        clear:["민들레","우효","맑은 하늘 아래 피어난 꽃을 떠올리며 ‘민들레’를 골랐습니다."],
+        partly:["Wonder","아도이","구름 사이로 하늘이 조금씩 드러나는 모습이 ‘Wonder’라는 제목의 호기심과 닮았어요."],
+        cloudy:["Antifreeze","검정치마","잿빛 하늘에 온기를 보태고 싶어, 얼지 않겠다는 제목의 ‘Antifreeze’를 골랐어요."],
+        rain:["유자차","브로콜리너마저","빗소리를 들으면 따뜻한 찻잔을 감싸고 싶어져서 ‘유자차’를 골랐어요."],
+        shower:["위잉위잉","혁오","처마를 갑자기 두드리는 빗소리에 ‘위잉위잉’의 반복되는 제목을 겹쳐 들려드릴게요."],
+        snow:["기억을 걷는 시간","넬","눈 위에 남는 발자국을 보듯 기억을 한 걸음씩 따라가는 제목이라 골랐습니다."],
+        fog:["섬","검정치마","안개가 건물을 하나씩 떼어 놓는 풍경이 물 위의 ‘섬’을 닮았어요."]
+      };
+      var track = tracks[pick.sky];
+      pick.t = track[0]; pick.a = track[1];
+      reason = track[2];
+    }
+    var suggestion = activity(w,pick.sky);
+    reason += " "+suggestion;
     var f = Math.round(w.feels);
     var dust = dustInfo(w);
     var dustSay = dust ? " 미세먼지 "+dust.label+"입니다." : "";
     $("newsData").textContent = w.city+" · 체감 "+f+"도 · "+SKY_LABEL[pick.sky];
 
     var segs = [
-      {text:"안녕하십니까. "+w.city+", 오늘의 랜덤 날씨입니다.",
-       cap:"안녕하십니까. <b>"+esc(w.city)+"</b>, 오늘의 랜덤 날씨입니다."},
+      {text:"안녕하십니까. "+w.city+", "+modeName(w)+" 방송입니다.",
+       cap:"안녕하십니까. <b>"+esc(w.city)+"</b>, "+modeName(w)+" 방송입니다."},
       {text:"체감 "+f+"도, "+SKY_SPEECH[pick.sky]+"."+dustSay,
        cap:"체감 <b>"+f+"도</b>, "+esc(SKY_SPEECH[pick.sky])+"."+(dust? " 미세먼지 <b>"+esc(dust.label)+"</b>." : "")},
       {text:"오늘의 아나운서 픽은 "+pick.a+"의 "+pick.t+"입니다.",
        cap:"오늘의 아나운서 픽은 <b>"+esc(pick.a)+"</b>의 <b>"+esc(pick.t)+"</b>입니다."},
-      {text:reason,
-       cap:esc(reason)}
+      {text:reason.slice(0,-suggestion.length).trim(),
+       cap:esc(reason.slice(0,-suggestion.length).trim())},
+      {text:suggestion, cap:esc(suggestion)}
     ];
 
     setMood(pick);
@@ -1044,7 +1108,7 @@
     $("cardwrap").classList.add("open");
     $("play").disabled = false;
     $("play").classList.remove("busy");
-    $("playLabel").textContent = "랜덤 날씨 뽑기";
+    $("playLabel").textContent = "오늘 실제 날씨 듣기";
     if(skipped && state.last){
       var pick = state.last.pick;
       setCap("<b>"+esc(pick.a)+" · "+esc(pick.t)+"</b><br>"+esc(state.last.reason));
@@ -1059,13 +1123,13 @@
     document.body.classList.remove("started");
     $("play").disabled = false;
     $("play").classList.remove("busy");
-    $("playLabel").textContent = "랜덤 날씨 뽑기";
+    $("playLabel").textContent = "오늘 실제 날씨 듣기";
     var selected = $("cityline").querySelector('[aria-pressed="true"]');
     if(selected) selected.focus({preventScroll:true});
     window.scrollTo(0, 0);
   }
 
-  function run(){
+  function run(demo){
     if(state.busy) return;
     state.busy = true;
     state.run = (state.run || 0) + 1;
@@ -1076,16 +1140,27 @@
     $("play").classList.add("busy");
     $("playLabel").textContent = "방송 준비 중";
     reset();
-    $("newsData").textContent = state.city+" · 모의 데이터";
-    setCap("오늘의 랜덤 방송을 시작합니다.");
+    $("weatherError").hidden = true;
+    $("modeTag").textContent = demo ? "체험 · 모의 데이터" : "오늘 날씨";
+    $("newsData").textContent = state.city+" · "+(demo ? "모의 데이터" : "Open-Meteo");
+    setCap(demo ? "모의 날씨 방송을 시작합니다." : "도시의 현재 날씨를 확인하고 있어요.");
     $("lamp").classList.add("on");
     $("back").focus({preventScroll:true});
 
     var city=state.city, myRun=state.run;
     var jingle;
     try{ jingle=playJingle(); } catch(e){ stopJingle(); jingle=Promise.resolve(); }
-    jingle.then(function(){
-      if(myRun===state.run && state.busy) startBroadcast(randomWeather(city),myRun);
+    Promise.all([jingle, demo ? randomWeather(city) : currentWeather(city)]).then(function(results){
+      if(myRun===state.run && state.busy) startBroadcast(results[1],myRun);
+    }).catch(function(error){
+      if(myRun!==state.run) return;
+      returnToCities();
+      var message = error.name==="AbortError" ? "날씨 요청 시간이 초과됐어요." :
+        error instanceof TypeError ? "날씨 제공처에 연결할 수 없어요. 인터넷 연결을 확인해 주세요." : error.message;
+      $("weatherError").textContent = city+" · "+message;
+      $("weatherError").hidden = false;
+      $("playLabel").textContent = "실제 날씨 다시 시도";
+      $("play").focus();
     });
   }
 
@@ -1093,6 +1168,8 @@
     var btn = e.target.closest(".city");
     if(!btn) return;
     state.city = btn.getAttribute("data-city");
+    $("weatherError").hidden = true;
+    $("playLabel").textContent = "오늘 실제 날씨 듣기";
     var chc = document.getElementById("chCity");
     if(chc) chc.textContent = state.city;
     [].slice.call(document.querySelectorAll(".city")).forEach(function(b){
@@ -1100,8 +1177,9 @@
     });
   });
 
-  $("play").addEventListener("click", run);
-  $("again").addEventListener("click", run);
+  $("play").addEventListener("click", function(){run(false);});
+  $("demo").addEventListener("click", function(){run(true);});
+  $("again").addEventListener("click", function(){run(!state.last.w.time);});
   $("back").addEventListener("click", returnToCities);
   $("skip").addEventListener("click", function(){
     if(state.busy && state.last) finishBroadcast(true);
