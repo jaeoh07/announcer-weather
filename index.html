@@ -82,9 +82,9 @@
   @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.25}}
 
   .chyron{
-    position:absolute;left:-6px;right:-6px;bottom:6px;z-index:3;display:flex;align-items:center;gap:9px;
-    background:var(--ink);color:var(--paper-3);padding:6px 10px 6px 8px;transform:rotate(-.7deg);
-    font-size:10px;letter-spacing:.06em;box-shadow:3px 3px 0 rgba(25,21,16,.18)
+    position:absolute;inset-inline:calc(-1 * var(--gutter));bottom:6px;z-index:3;display:flex;align-items:center;gap:9px;
+    background:var(--ink);color:var(--paper-3);padding:6px 10px 6px 8px;
+    font-size:10px;letter-spacing:.06em;box-shadow:0 3px 0 rgba(25,21,16,.18)
   }
   .chyron .ch-red{background:var(--red);color:var(--paper-3);font-weight:800;padding:2px 7px 2px;font-size:10.5px;letter-spacing:.02em}
   .chyron .ch-txt{font-weight:600;opacity:.92}
